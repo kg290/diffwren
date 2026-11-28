@@ -14,3 +14,5 @@ Start with a QA failure worth improving. Describe what the reviewer received, wh
 2. Exercise the affected path. For a behavior change, run a fresh reviewer with the original request, the candidate and the documented handoff. Keep expected findings out of the reviewer's input. For packaging changes, install from the checkout in a disposable profile and check skill discovery.
 3. Include the commands, outcomes and coverage limits in the pull request. Bump the plugin version when the installed package changes.
 4. Review the diff and applicable check results before merging. Confirm the merge reached `main` before opening a dependent pull request.
+
+Run `python -B evals/check.py` from the repository root with Python 3.9 or later to check the package and exercise. The same command runs in GitHub Actions. To evaluate a change in reviewer judgment, follow the [blind review procedure](evals/README.md).
