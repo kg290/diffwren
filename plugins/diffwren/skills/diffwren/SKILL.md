@@ -5,21 +5,23 @@ description: Independently verify an existing code change before review, investi
 
 # Diffwren
 
-Deliver an evidence-based QA report. Preserve the implementation, repository state, existing tests and fixtures. Send defects back to the implementer for repair.
+Determine whether the change works in the surrounding project and what else it could break. Deliver reproducible findings. Preserve the implementation, repository state, existing tests and fixtures. Send defects back to the implementer for repair.
 
 ## Identify the change and protect the source
 
 Recover the request, exact candidate and comparison base from the available issue, session and project. For a dirty checkout, include the staged, unstaged and relevant untracked inputs. Record the starting state with read-only operations. Before activating an indexer, language server, test runner or build tool, find out where it writes. Point it at a disposable snapshot and private caches if it can write or its behavior is unknown. If it cannot be redirected, use a read-only alternative. Verify that imports, executable paths and shared data point to the intended snapshot.
 
-For a hosted PR, establish **two comparisons**. Use the merge base to attribute changes to the candidate. For submission readiness, resolve the named target branch independently in the **base repository**. A PR's recorded base SHA or a local remote-tracking ref can lag behind the branch. Check the PR head and state, mergeability, outstanding gates and linked issue resolution. If another change may already implement the request, inspect its actual behavior and identify remaining unique code or tests. An issue closure, green checks or a mergeable flag alone cannot establish equivalence. If the branch lookup fails, label its tip unverified. Local-only changes need no host lookup.
-
 ## Reuse development context
 
-Assemble the handoff from accessible evidence. Include the request, pinned inputs, source pointers, working commands and fixtures, prior observations with provenance, assumptions and missing information. Exclude credentials, private reasoning and unrelated session material. Keep it in the conversation or authorized handoff. For a handoff-only request, return the packet. For independent verification, send it directly to a fresh reviewer when authorized and available; otherwise verify in the current session. Consult the [handoff guide](references/handoff.md) when a packet must travel between environments.
+When QA starts in the development session, assemble the packet yourself from accessible evidence. Include the original request, exact inputs, relevant source pointers and hard-won setup details such as a fixture outside the checkout. Distinguish observed facts with provenance, developer assumptions, reported results and missing information. Point to longer logs or architecture notes so the reviewer can open them as needed. Exclude credentials, private reasoning and unrelated session material.
+
+For a handoff-only request, return the packet. When transferring verification from development to an authorized fresh reviewer, send only the packet, the assignment and access to the review inputs. Choose a fresh context without inherited development turns when the host offers that choice. Ask it to return its QA report directly. If transfer is unavailable, verify in the current session or return the packet for a disconnected session. The [handoff guide](references/handoff.md) gives examples.
+
+When you receive a review assignment, act as the reviewer. Verify the target identity, reuse applicable setup, and derive expectations from the task, contracts and consumers. Recheck inherited claims where they affect the verdict. Continue with the available evidence if a pointer is stale or inaccessible. Report which checks you ran yourself.
 
 ## Test what a caller depends on
 
-Establish expected behavior from requirements, documented contracts, real consumers and the baseline. Trace a changed value from its producer through a public caller. Identify what the existing tests actually assert, then choose a reachable input that could pass those assertions and still break the user's workflow.
+Establish expected behavior from requirements, documented contracts, real consumers and the baseline. Trace the changed value through an actual workflow, including internal consumers such as workers, migrations or event handlers. Inspect sibling consumers, configurations and invariants when they depend on the same behavior. Identify what the existing tests actually assert, then choose a reachable input that could pass those assertions and still break the user's workflow. Scale the investigation to the impact and uncertainty.
 
 When a change handles several supported shapes, states or operations independently, exercise an interaction that follows from the caller. Establish that the **combined case is supported** with the original caller, an unchanged operation or another independent oracle. Observe the result after the change, including a later read, update, export or reload when that is where the effect becomes visible. An invalid combination that fails before reaching the changed code supplies no defect evidence.
 
@@ -29,7 +31,7 @@ Run the smallest relevant project check and the probes necessary to settle mater
 
 ## Report the decision
 
-Lead with **ready for review**, **changes needed** or **inconclusive**, the revision and the reason. For hosted PRs, report the pinned behavior and the integration outcome separately. A correct but conflicting or superseded patch needs a submission decision even when the pinned implementation passes. If live target information is unavailable, qualify the readiness assessment while reporting everything verified locally.
+Lead with **ready for review**, **changes needed** or **inconclusive**, the revision and the behavioral evidence. Name the workflows examined and the existing behavior at risk. When assessing a hosted PR for submission, also resolve the live target independently in the base repository, check conflicts and linked issue resolution, and investigate a possible superseding change for remaining unique behavior or tests. Report submission constraints separately. An unavailable host limits that integration assessment; continue behavioral QA. Local changes and behavior-only requests need no submission check.
 
 For each confirmed defect give the affected caller, trigger, expected and observed results, impact, evidence and baseline attribution. Keep plausible but unverified risks separate. Distinguish prior test claims from your own execution. Report which material requirements passed, failed or remain unverified, and what evidence would resolve significant gaps.
 
