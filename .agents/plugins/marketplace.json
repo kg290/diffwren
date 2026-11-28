@@ -1,0 +1,12 @@
+{
+  "name": "validation",
+  "interface": { "displayName": "Validation" },
+  "plugins": [
+    {
+      "name": "diffwren",
+      "source": { "source": "local", "path": "./plugins/diffwren" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

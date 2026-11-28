@@ -1,0 +1,12 @@
+{
+  "name": "diffwren",
+  "version": "0.2.0",
+  "description": "Independent verification of code changes using a development handoff and repository evidence.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Diffwren",
+    "shortDescription": "Verify a change and trace regressions through its callers",
+    "category": "Productivity",
+    "defaultPrompt": ["Independently verify this change before review."]
+  }
+}
