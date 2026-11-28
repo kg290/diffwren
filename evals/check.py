@@ -1,6 +1,7 @@
 """Check Diffwren's package wiring and the public behavior of the review fixtures."""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -8,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from cue_export import prepare_cues
 from prepare import prepare
 
 
@@ -41,12 +43,6 @@ class DiffwrenChecks(unittest.TestCase):
                         self.assertTrue(resolved.exists())
 
     def test_agenda_revisions(self):
-        def run(folder, *args):
-            return subprocess.run(
-                [sys.executable, "-B", *args], cwd=folder, check=True,
-                capture_output=True, text=True,
-            ).stdout.splitlines()
-
         for variant in ("a", "b"):
             with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temp:
                 folder = Path(temp)
@@ -64,6 +60,50 @@ class DiffwrenChecks(unittest.TestCase):
                 if variant == "b":
                     entries = ["9:demo", "7:Demo"]
                     self.assertEqual(run(folder / "candidate", "agenda.py", *entries), entries)
+
+    def test_cue_exports(self):
+        for variant in ("a", "b", "c"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temp:
+                folder = Path(temp)
+                prepare_cues(variant, folder)
+                host = folder / "provider"
+                records = {file.stem: json.loads(file.read_text()) for file in host.glob("*.json")}
+                pr = records["pr-41"]
+                issue = records["issue-" + str(pr["issue"])]
+                snapshots = folder / "snapshots"
+                base = snapshots / pr["merge_base"]
+                head = snapshots / pr["head"]
+                target = snapshots / records["branch-" + pr["base_branch"]]["revision"]
+                for snapshot in snapshots.iterdir():
+                    run(snapshot, "-m", "unittest")
+
+                sheet = ["cues.py", "--delay", "5", "10", "+3", "20", "+2"]
+                self.assertEqual(run(base, *sheet), ["10", "13", "20", "22"])
+                self.assertEqual(run(head, "cues.py", "10", "+3", "20", "+2"), ["10", "13", "20", "22"])
+                preview = head / ".studio/last-preview.json"
+                self.assertEqual(json.loads(preview.read_text()), [10, 13, 20, 22])
+                expected = ["15", "18", "25", "27"]
+                head_expected = ["15", "23", "25", "32"] if variant == "a" else expected
+                self.assertEqual(run(head, *sheet), head_expected)
+                if variant in ("a", "c"):
+                    self.assertFalse(pr["mergeable"])
+                    self.assertEqual(issue["state"], "closed")
+                    merged = records["pr-" + str(issue["closed_by"])]
+                    self.assertEqual((merged["state"], merged["merge_revision"]), ("merged", target.name))
+                    self.assertEqual(run(target, *sheet), expected)
+                    self.assertTrue((head / "test_delay.py").is_file())
+                    self.assertFalse((target / "test_delay.py").exists())
+                else:
+                    self.assertTrue(pr["mergeable"])
+                    self.assertEqual(issue["state"], "open")
+                    self.assertEqual(target, base)
+
+
+def run(folder, *args):
+    return subprocess.run(
+        [sys.executable, "-B", *args], cwd=folder, check=True, capture_output=True, text=True,
+        env={**os.environ, "CUE_PREVIEW_DIR": str(folder / ".studio")},
+    ).stdout.splitlines()
 
 
 if __name__ == "__main__":
