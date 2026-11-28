@@ -38,5 +38,6 @@ The read-only boundary is an instruction to the agent. For enforced isolation, u
 | Decide which caller to exercise and compare a dirty checkout safely | [Design an investigation](plugins/diffwren/skills/diffwren/references/investigation.md) |
 | Distinguish a regression, an exposed older bug and a blocked check | [Write the report](plugins/diffwren/skills/diffwren/references/reporting.md) |
 | See a real run from handoff through verdict | [Music Blocks PR #1082](qa-runs/musicblocks-1082.md) |
+| Compare Diffwren with ordinary Codex review on the same open PRs | [Fresh-chat benchmark](qa-runs/fresh-chat-benchmark.md) |
 | Try Diffwren on a passing suite with an unknown outcome | [Blind QA exercise](evals/README.md) |
 | Change the plugin or contribute an example | [Contribution guide](CONTRIBUTING.md) |
