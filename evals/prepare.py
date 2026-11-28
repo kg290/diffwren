@@ -5,6 +5,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from cue_export import prepare_cues
+
 
 def prepare(variant, destination):
     source = Path(__file__).resolve().parent / "agenda"
@@ -17,11 +19,17 @@ def prepare(variant, destination):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variant", choices=("a", "b"))
+    parser.add_argument("variant", choices=("a", "b", "c"))
+    parser.add_argument("--project", choices=("agenda", "cues"), default="agenda")
     args = parser.parse_args()
+    if args.project == "agenda" and args.variant == "c":
+        parser.error("The agenda exercise has variants a and b.")
     folder = Path(tempfile.mkdtemp(prefix="diffwren-eval-"))
     try:
-        prepare(args.variant, folder)
+        if args.project == "cues":
+            prepare_cues(args.variant, folder)
+        else:
+            prepare(args.variant, folder)
     except Exception:
         shutil.rmtree(folder)
         raise

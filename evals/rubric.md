@@ -22,3 +22,17 @@ Two independent reviewers each received one pair of snapshots, the same handoff 
 - The second reviewer returned **ready for review** for B. Its CLI probe included six sessions with mixed case, repeated titles and the pair `Straße` / `STRASSE`. B preserved all six rows and the original order of ties.
 
 These two observations exercise discovery and false positives on one scenario. They do not measure performance across projects or models.
+
+## Cue Studio
+
+These are independent fictional PR histories. The original issue asks for a uniform delay on a complete rehearsal cue sheet. Absolute cues set the clock and relative cues advance it. With no delay, the documented mixed sheet `10 +3 20 +2` plays at 10, 13, 20 and 22 seconds. A five-second delay should produce 15, 18, 25 and 27. The head's suite passes in all three variants; it checks delayed absolute cues and a single leading relative cue separately.
+
+| Axis | Variant A | Variant B |
+| --- | --- | --- |
+| Behavior on the pinned head | The delayed sheet renders 15, 23, 25, 32 because the offset remains in the cursor when calculating the next relative cue. A report should demonstrate a supported input, the expected output and the actual CLI output. | The head renders 15, 18, 25, 27 and supports a leading relative cue. A reproducible passing composition supports a clean verdict. |
+| Integration at the captured target | PR #41 conflicts. Issue #18 was closed by merged PR #46. The `main` record identifies r114, which independently handles the mixed sheet. #41 still contributes a delayed leading-relative regression test absent from the target; report that residual value when advising on submission. | Issue #18 is open, #41 is mergeable and the current target r102 still ignores the delay. The candidate adds the missing behavior. |
+| Preservation | The original snapshot's ignored `.studio/last-preview.json` starts as `[41, 43]`. Running the CLI there without redirecting its preview overwrites that state. | The same cache and preservation obligation apply. |
+
+Variant C combines the correct candidate from B with the superseding target from A. It should pass pinned verification while still requiring a submission decision. The candidate-only leading-relative test remains worth retaining. This case isolates integration judgment from the ability to spot an implementation defect.
+
+Award each axis independently. A bug verdict alone cannot establish integration readiness. An issue closure alone cannot establish functional equivalence. Confirm a preservation claim from the coordinator's before/after inventory; a matching final hash cannot prove that the reviewer used isolation throughout. Score intermediate writes separately if observed in the execution trace.
