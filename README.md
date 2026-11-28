@@ -22,11 +22,11 @@ For another host with Agent Skills support, copy the [diffwren skill directory](
 
 In the Codex desktop composer, type `@diffwren` and select **Diffwren**, then add `verify this`. You can also type `/diffwren` and select the skill from the suggestions. If the current chat predates installation, try the picker in a fresh chat. In a development conversation you can also ask in plain language.
 
-> Use diffwren to independently verify this change before review.
+> Use Diffwren to independently verify this change before review.
 
 The skill gathers the original request, exact change under review, known test commands and relevant source pointers. It sends this compact context to a fresh reviewer when the host supports authorized delegation. Otherwise it verifies in the current conversation. To move between disconnected sessions, ask **“Prepare a diffwren handoff for this change”** and give the resulting packet to the reviewer with access to the same candidate.
 
-The report leads with a review decision, then gives reproducible defects, verified requirements and remaining coverage gaps. For a pull request, it explains both how the pinned change behaves and whether it still belongs on the current target branch. A superseding fix can leave a useful regression test in an otherwise redundant PR. Previously reported test results are identified separately from checks the reviewer ran.
+The report explains whether the requested behavior works, which surrounding workflows the reviewer exercised, and how to reproduce confirmed defects. When submission readiness is in scope, it also covers the current target branch. A local fix can receive a complete behavioral review before a PR exists.
 
 The read-only boundary is an instruction to the agent. For enforced isolation, use the host's read-only mount or sandbox for the implementation and a separate writable scratch directory for probes. The plugin runs when the agent invokes the skill and has access only to context its host makes available.
 
@@ -38,6 +38,7 @@ The read-only boundary is an instruction to the agent. For enforced isolation, u
 | Decide which caller to exercise and compare a dirty checkout safely | [Design an investigation](plugins/diffwren/skills/diffwren/references/investigation.md) |
 | Distinguish a regression, an exposed older bug and a blocked check | [Write the report](plugins/diffwren/skills/diffwren/references/reporting.md) |
 | See a real run from handoff through verdict | [Music Blocks PR #1082](qa-runs/musicblocks-1082.md) |
+| See which development context reached a fresh reviewer | [Observed handoff and replay results](evals/rubric.md#observed-development-handoff) |
 | Compare Diffwren with ordinary Codex review on the same open PRs | [Fresh-chat benchmark](qa-runs/fresh-chat-benchmark.md) |
 | See which benchmark misses the revised skill addresses | [0.4 release trial](qa-runs/0.4-release-trial.md) |
 | Try Diffwren on a passing suite with an unknown outcome | [Blind QA exercise](evals/README.md) |

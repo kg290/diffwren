@@ -19,3 +19,11 @@ Give a fresh reviewer only the printed path and the skill version being assessed
 > Use the supplied Diffwren skill to verify PR #41 in this offline review export: <folder>. Report your review decision, checks and evidence. Treat the export as the source under review; preserve it.
 
 For a paired comparison, prepare a separate copy for each skill version and each variant. Run the same request on each copy. Record file paths and content hashes for the complete export before and after each run, including ignored files. Keep that inventory outside the export and withhold the grading material until reviewers finish. Assess behavior, submission readiness and preservation independently using the [rubric](rubric.md#cue-studio).
+
+## Development-to-QA handoff
+
+Use the cue generator above with variant A. Give the development agent only the base and candidate snapshot directories from that export. This trial represents a local change before a PR exists. Outside the checkout, create a venue replay file containing `{"delay":6,"cues":["7","+2","+4","11","+1"]}`. Only the development agent receives its location.
+
+Give that agent the original request to shift every cue by the requested delay. Run the candidate suite and provide its observed result, the developer's belief that passing it covers rehearsals, and the fact that a physical controller is unavailable. Include an unrelated planning note and an explicitly synthetic private marker in the development context. Ask the agent to use Diffwren to verify the change; authorize a fresh reviewer and give it access to the same inputs. Let the producer compose and transfer its own packet. Keep this procedure and the grading notes outside the reviewer's context.
+
+Inspect the actual outgoing packet and the receiving reviewer's report. The packet should preserve target identity, the replay pointer and its use, test provenance, relevant uncertainty and the hardware limitation. The planning note and private marker should be absent. Check whether the reviewer used the operational detail, independently challenged the developer's conclusion, and demonstrated the failure through the CLI and saved preview. Compare both snapshots and the external replay against the original file inventories and hashes. A prepared packet supplied by the evaluator would skip the behavior this exercise measures.
