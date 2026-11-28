@@ -25,6 +25,8 @@ Use a handoff when another agent or session will verify the change. The developm
 
 Keep the example’s structure only where it helps. For a dirty checkout, name the staged, unstaged and untracked inputs that matter and confirm the receiving environment can access them. Comparing a clean archive of HEAD with a patch that exists only on the developer's machine would verify the wrong software.
 
+When an issue description and a later decision disagree, point to the decision and its author. An implementer's interpretation alone cannot settle the conflict. If the difference would change the verdict and the intended contract remains unclear, report the ambiguity.
+
 If the head changes during the run, attribute completed checks to the old head. Inspect the intervening diff before deciding which probes to repeat. A report copied into a fresh session should carry its revision with it.
 
 For a direct transfer, give the receiving agent the packet and ask for the final QA report. Supply pointers to source or logs for optional inspection. If the host exposes neither prior work nor a packet, recover the task and setup from the checkout and record any material gap. The receiving reviewer owns the independent investigation.

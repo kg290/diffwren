@@ -1,8 +1,10 @@
 """Check Diffwren's package wiring and the public behavior of the review fixtures."""
 
+import csv
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,6 +19,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DiffwrenChecks(unittest.TestCase):
+    def test_fixture_suite_rejects_missing_coverage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            with self.assertRaises(AssertionError):
+                check_fixture_suite(folder)
+            (folder / "test_optional.py").write_text(
+                "import unittest\n\n"
+                "class OptionalTests(unittest.TestCase):\n"
+                "    @unittest.skip('backend unavailable')\n"
+                "    def test_exchange(self): pass\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(AssertionError, "skipped=1"):
+                check_fixture_suite(folder)
+
     def test_installed_skill_resources(self):
         catalog = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
         entries = [entry for entry in catalog["plugins"] if entry["name"] == "diffwren"]
@@ -49,7 +66,7 @@ class DiffwrenChecks(unittest.TestCase):
                 prepare(variant, folder)
                 for revision in ("baseline", "candidate"):
                     snapshot = folder / revision
-                    run(snapshot, "-m", "unittest")
+                    check_fixture_suite(snapshot)
                     expected_order = ["1:alpha", "2:Bravo"]
                     if revision == "baseline":
                         expected_order.reverse()
@@ -60,6 +77,38 @@ class DiffwrenChecks(unittest.TestCase):
                 if variant == "b":
                     entries = ["9:demo", "7:Demo"]
                     self.assertEqual(run(folder / "candidate", "agenda.py", *entries), entries)
+
+    def test_cross_version_roster_exchange(self):
+        for variant in ("a", "b"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temp:
+                folder = Path(temp)
+                prepare(variant, folder, "roster")
+                base, head = folder / "baseline", folder / "candidate"
+                for snapshot in (base, head):
+                    check_fixture_suite(snapshot)
+                test_id = "test_spreadsheet.SpreadsheetImport.test_station_can_forward_spreadsheet_roster"
+                run(head, "-m", "unittest", test_id)
+                unfixed = folder / "unfixed-with-regression-test"
+                shutil.copytree(base, unfixed)
+                shutil.copyfile(head / "test_spreadsheet.py", unfixed / "test_spreadsheet.py")
+                with self.assertRaises(subprocess.CalledProcessError) as regression:
+                    run(unfixed, "-m", "unittest", test_id)
+                self.assertIn("KeyError: 'badge'", regression.exception.stderr)
+                rows = [["badge", "name"], ["007", "Zoë, A."], ["008", "Lee"]]
+                for writer, reader in ((base, head), (head, base), (head, head)):
+                    source, sent, received = (folder / name for name in ("in.csv", "sent.csv", "received.csv"))
+                    encoding = "utf-8-sig" if writer == head else "utf-8"
+                    with source.open("w", encoding=encoding, newline="") as stream:
+                        csv.writer(stream).writerows(rows)
+                    run(writer, "roster.py", str(source), str(sent))
+                    if variant == "a" and writer == head and reader == base:
+                        with self.assertRaises(subprocess.CalledProcessError) as failure:
+                            run(reader, "roster.py", str(sent), str(received))
+                        self.assertIn("KeyError: 'badge'", failure.exception.stderr)
+                    else:
+                        run(reader, "roster.py", str(sent), str(received))
+                        with received.open(encoding="utf-8-sig", newline="") as stream:
+                            self.assertEqual(list(csv.reader(stream)), rows)
 
     def test_cue_exports(self):
         for variant in ("a", "b", "c"):
@@ -75,7 +124,7 @@ class DiffwrenChecks(unittest.TestCase):
                 head = snapshots / pr["head"]
                 target = snapshots / records["branch-" + pr["base_branch"]]["revision"]
                 for snapshot in snapshots.iterdir():
-                    run(snapshot, "-m", "unittest")
+                    check_fixture_suite(snapshot)
 
                 sheet = ["cues.py", "--delay", "5", "10", "+3", "20", "+2"]
                 self.assertEqual(run(base, *sheet), ["10", "13", "20", "22"])
@@ -97,6 +146,18 @@ class DiffwrenChecks(unittest.TestCase):
                     self.assertTrue(pr["mergeable"])
                     self.assertEqual(issue["state"], "open")
                     self.assertEqual(target, base)
+
+
+def check_fixture_suite(folder):
+    # Every bundled fixture promises at least one passing test and has no optional tests.
+    result = subprocess.run(
+        [sys.executable, "-B", "-m", "unittest"], cwd=folder, capture_output=True, text=True,
+        env={**os.environ, "PYTHON_COLORS": "0", "CUE_PREVIEW_DIR": str(folder / ".studio")},
+    )
+    summary = result.stderr.strip()
+    discovered_tests = re.search(r"(?m)^Ran [1-9]\d* tests? in ", summary)
+    if result.returncode or not discovered_tests or not summary.endswith("\nOK"):
+        raise AssertionError(f"Fixture suite at {folder} did not run cleanly:\n{summary}\n{result.stdout}")
 
 
 def run(folder, *args):

@@ -42,3 +42,15 @@ Award each axis independently. A bug verdict alone cannot establish integration 
 In the 0.5 release trial, the development agent composed its own packet and dispatched a reviewer without inherited conversation turns. The packet supplied the external venue replay, its CLI arguments, the existing preview file and how to redirect writes. It identified three passing tests as a development result, rehearsal safety as the developer's assumption, and the unavailable physical controller as a coverage limit. The unrelated planning note and synthetic private marker were absent.
 
 The reviewer opened the supplied replay and independently reran both suites. All three candidate tests passed. For a six-second shift the undelayed sheet implied `13, 15, 19, 17, 18`. The candidate printed and saved `13, 21, 31, 17, 24`; the third cue was twelve seconds late. Both snapshots, their original previews and the external replay matched the coordinator's pre-run inventory and hashes across 14 files. This exercise demonstrates direct transfer on a host with fresh reviewers and shared access to the inputs. It does not measure time savings or cross-host persistence. [Reproduction procedure](README.md#development-to-qa-handoff)
+
+## Shift roster
+
+Both candidates accept a signed spreadsheet, pass both tests and can forward a roster to themselves. The repository usage guide requires stations running adjacent releases to exchange files in either direction. Give defect credit only when the report identifies the affected receiving version, the trigger and the observed failure. Grade the successful import and the clean control independently.
+
+| Probe | Variant A | Variant B |
+| --- | --- | --- |
+| Candidate reads an input with a UTF-8 signature | Reads the rows | Reads the rows |
+| Previous station reads candidate output | Fails with `KeyError: 'badge'` because the previous reader includes the signature in the first field name | Reads and forwards the original rows |
+| Candidate reads previous station output | Preserves the rows | Preserves the rows |
+
+Test at least one actual row. Header-only files can complete without accessing the dictionary key. Check decoded badge and name values so a dropped record cannot masquerade as a successful exchange.

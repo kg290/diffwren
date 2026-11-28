@@ -40,6 +40,7 @@ The read-only boundary is an instruction to the agent. For enforced isolation, u
 | See a real run from handoff through verdict | [Music Blocks PR #1082](qa-runs/musicblocks-1082.md) |
 | See which development context reached a fresh reviewer | [Observed handoff and replay results](evals/rubric.md#observed-development-handoff) |
 | Compare Diffwren with ordinary Codex review on the same open PRs | [Fresh-chat benchmark](qa-runs/fresh-chat-benchmark.md) |
+| See what a green test, an older consumer, or a missing release dependency can establish | [0.6 verification benchmark](qa-runs/0.6-verification-benchmark.md) |
 | See which benchmark misses the revised skill addresses | [0.4 release trial](qa-runs/0.4-release-trial.md) |
 | Try Diffwren on a passing suite with an unknown outcome | [Blind QA exercise](evals/README.md) |
 | Change the plugin or contribute an example | [Contribution guide](CONTRIBUTING.md) |
