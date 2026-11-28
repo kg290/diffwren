@@ -1,0 +1,16 @@
+# Contributing to Diffwren
+
+Start with a QA failure worth improving. Describe what the reviewer received, what it checked, and which behavior it missed or incorrectly reported. A small base/candidate example or two pinned revisions make the issue easier to investigate.
+
+## Choose where the change belongs
+
+- Change the skill entry point for guidance that applies during most QA runs. Put occasional decisions and longer examples in its `references/` directory, then link them from the relevant section of the skill.
+- Keep examples portable. Use relative paths or placeholders for installation and scratch locations. Label historical test results and remove session material unrelated to the example.
+- Keep the packaged skill usable when copied on its own. Maintainer tools and evaluation exercises can live at repository level.
+
+## Take a change through review
+
+1. Create a topic branch from current `main`. Keep one logical change per pull request.
+2. Exercise the affected path. For a behavior change, run a fresh reviewer with the original request, the candidate and the documented handoff. Keep expected findings out of the reviewer's input. For packaging changes, install from the checkout in a disposable profile and check skill discovery.
+3. Include the commands, outcomes and coverage limits in the pull request. Bump the plugin version when the installed package changes.
+4. Review the diff and applicable check results before merging. Confirm the merge reached `main` before opening a dependent pull request.
