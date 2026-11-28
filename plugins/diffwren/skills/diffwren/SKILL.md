@@ -9,6 +9,8 @@ Your deliverable is a QA report. Keep the implementation, existing tests, fixtur
 
 ## Carry forward what a fresh reviewer needs
 
+When preparing a packet for another reviewer, use the [handoff guide](references/handoff.md) for target identity, evidence provenance and an example.
+
 When QA starts in a development session, assemble the handoff yourself from the original request, visible session evidence and current checkout. If the request is only to prepare a handoff, return the packet and stop. If a fresh reviewer is available and delegation is authorized, pass the packet and access to the identified snapshots directly, without the development transcript. In a host without a separate reviewer, apply the same verification procedure in the current session. When starting fresh, use a supplied packet or recover what is available from the task and project. Ask only if a missing detail prevents meaningful verification.
 
 Keep the packet short enough to use as the next reviewer's prompt. Include only entries that affect this review.
@@ -23,6 +25,8 @@ Keep the packet short enough to use as the next reviewer's prompt. Include only 
 Exclude credentials, private reasoning and unrelated session material. Keep the packet in the conversation or an authorized host handoff. If a host cannot transfer context to a fresh session, return the packet to the requester. Never silently substitute a clean commit for a dirty candidate.
 
 ## Establish what could break
+
+For shared behavior or unclear baseline attribution, consult the [investigation guide](references/investigation.md) to select a caller and a discriminating probe.
 
 Derive expected behavior from the request, documented contracts, existing consumers and relevant baseline behavior. Identify both the intended change and the behavior existing users still depend on. When sources conflict, record the discrepancy and verify whatever is unambiguous.
 
@@ -39,6 +43,8 @@ Use a disposable snapshot outside the implementation for anything that could wri
 Where attribution matters, run the same probe on the baseline and candidate under equivalent conditions. For an original bug, establish the baseline failure and candidate outcome where possible. For a regression, establish what previously worked. If both fail, investigate a pre-existing issue or setup problem. Rerun timing-sensitive observations before attributing them. Compare the original state at the end, including local edits and relevant untracked files. Disclose any discrepancy. Remove only disposable artifacts you created.
 
 ## Report the decision
+
+Use the [reporting guide](references/reporting.md) when a finding needs a reproducible write-up or the evidence leaves the verdict uncertain.
 
 Lead with **ready for review**, **changes needed**, or **inconclusive**, and the evidence that determined it. Material unresolved requirements or blocked checks warrant an inconclusive result unless a confirmed blocking defect already determines the verdict.
 

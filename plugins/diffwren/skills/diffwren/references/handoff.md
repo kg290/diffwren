@@ -1,0 +1,27 @@
+# Preparing a reviewer handoff
+
+Use a handoff when another agent or session will verify the change. Give the reviewer enough information to reach the same candidate, reproduce the setup and find an independent source for the expected behavior.
+
+## A packet a reviewer can act on
+
+| Field | Useful content |
+| --- | --- |
+| Task | The request in the user's words and a link to its source. Include an acceptance example when the requester supplied one. |
+| Target | Repository, base, candidate, and whether the target includes local changes. For a PR, identify the reviewed head and its merge base. Branch names alone can move between handoff and execution. |
+| Operations | Working directory, relevant runtime, test entry point, required local fixtures and how to obtain an isolated copy. Supply a command's working directory if it changes the meaning. |
+| Evidence | Say who observed the result, on which revision and where the reviewer can inspect it. A developer's summary of a passing suite remains a reported result until independently verified. |
+| Unknowns | State missing inputs or ambiguities that could change the verdict. If a reviewer needs a private fixture in a different environment, identify its purpose and access requirement without putting its contents in the packet. |
+
+### Example packet
+
+> **Task** — Searching the catalog by title should ignore letter case. Existing exports must preserve row order and repeated titles. The search request comes from the issue. The export contract is documented in the CLI guide.
+>
+> **Target and entry points** — Review the supplied base and candidate snapshots. The command-line count and export operations both use the title matcher. Start at the CLI entry point.
+>
+> **Reported verification** — The implementer reports that the candidate passed the catalog tests. Use the repository's test command from the catalog package directory. No output log accompanies the claim.
+>
+> **Unknown** — The examples in the issue cover English titles. The issue does not specify locale-dependent matching.
+
+Keep the example’s structure only where it helps. For a dirty checkout, name the staged, unstaged and untracked inputs that matter and confirm the receiving environment can access them. Comparing a clean archive of HEAD with a patch that exists only on the developer's machine would verify the wrong software.
+
+If the head changes during the run, attribute completed checks to the old head. Inspect the intervening diff before deciding which probes to repeat. A report copied into a fresh session should carry its revision with it.
