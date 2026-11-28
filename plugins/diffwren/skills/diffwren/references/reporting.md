@@ -2,6 +2,8 @@
 
 Lead with the candidate identifier and the decision supported by the run. Use **changes needed** for a confirmed blocking defect, **inconclusive** when a material question prevents a decision, or **ready for review** when the material requirements and risks examined have supporting evidence.
 
+For a hosted review, name the integration issue in the first line if it changes the decision. For example, “Changes needed before submission. The pinned change fixes pagination, but the target now implements the same fix and the PR conflicts. The candidate adds a distinct end-of-stream test.” A conflict can coexist with correct behavior. When the target tip has moved, use current source, a merged diff or a target-side probe before describing the change as redundant. When only frozen provider data is available, date the conclusion to that snapshot.
+
 ## Finding format
 
 | Field | What a developer needs |

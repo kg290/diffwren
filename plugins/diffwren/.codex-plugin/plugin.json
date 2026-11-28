@@ -1,6 +1,6 @@
 {
   "name": "diffwren",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Independent verification of code changes using a development handoff and repository evidence.",
   "skills": "./skills/",
   "interface": {
