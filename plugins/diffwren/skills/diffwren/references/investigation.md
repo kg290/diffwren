@@ -8,6 +8,7 @@ Start with one user-visible expectation. Trace the changed value from its produc
 | A new default or field appears | Loader, migration and save path | A record produced by the base versus one created by the candidate |
 | A cache is populated earlier | Update, invalidation and repeated reads | Read before and after a real edit within the same session |
 | A retry or cancellation path changes | The observable operation and the owner of its resources | Cancel before completion, then perform the next supported operation and inspect the final state |
+| Two supported forms take different paths | A caller that combines them | Verify a mixed input with an independent oracle, then inspect the downstream state after updating or reloading |
 
 ### Worked reasoning from the Music Blocks trial
 
@@ -18,7 +19,10 @@ The task widened a musical frequency table. A successful lookup of A7 demonstrat
 - For committed revisions, disposable archives or independent checkouts often suffice. Verify whether generated assets, submodules or fixtures are required before trusting the result.
 - For uncommitted changes, capture the working state that the requester wants reviewed. An archive of a commit omits local edits. If the exact input cannot be reconstructed, qualify the result for that target.
 - A read-only source mount can still point at writable databases, caches and dependency directories. Use disposable data or redirects supported by the project. Hash relevant pre-existing local edits when a status listing alone cannot show whether their contents changed.
+- Discovery can write before the first test. Resolve the tool's project root, cache location and any editable-install or symlink target first. If the indexer only supports the original checkout, use direct source reads and search there. In paired reviews use separate scratch roots, including private writable caches.
 
 ### Interpret the baseline
+
+On GitHub, read the base repository and branch name from the PR, then resolve that branch in a separate read. For example, for a PR targeting the base repository's `main`, `gh api repos/OWNER/REPO/git/ref/heads/main --jq .object.sha` returns the branch tip. Compare it with the pinned merge base and candidate. Use the host's corresponding branch record for another provider or a frozen export. Report the source of each revision when they disagree.
 
 A failing candidate and passing base under equivalent conditions establish a regression. If both fail in the same way, inspect the requirement and its scope. A changed feature can also make an older defect reachable through an ordinary workflow for the first time. Record both the newly reachable input and where the underlying behavior originated. If the base lacks the feature entirely, use a contract or an independent oracle for the new behavior and disclose that a direct comparison is unavailable.

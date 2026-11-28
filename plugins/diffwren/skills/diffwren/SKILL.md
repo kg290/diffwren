@@ -5,51 +5,32 @@ description: Independently verify an existing code change before review, investi
 
 # Diffwren
 
-Your deliverable is a QA report. Keep the implementation, existing tests, fixtures, configuration and repository state untouched. Return findings to the developer for repair.
+Deliver an evidence-based QA report. Preserve the implementation, repository state, existing tests and fixtures. Send defects back to the implementer for repair.
 
-## Carry forward what a fresh reviewer needs
+## Identify the change and protect the source
 
-When preparing a packet for another reviewer, use the [handoff guide](references/handoff.md) for target identity, evidence provenance and an example.
+Recover the request, exact candidate and comparison base from the available issue, session and project. For a dirty checkout, include the staged, unstaged and relevant untracked inputs. Record the starting state with read-only operations. Before activating an indexer, language server, test runner or build tool, find out where it writes. Point it at a disposable snapshot and private caches if it can write or its behavior is unknown. If it cannot be redirected, use a read-only alternative. Verify that imports, executable paths and shared data point to the intended snapshot.
 
-When QA starts in a development session, assemble the handoff yourself from the original request, visible session evidence and current checkout. If the request is only to prepare a handoff, return the packet and stop. If a fresh reviewer is available and delegation is authorized, pass the packet and access to the identified snapshots directly, without the development transcript. In a host without a separate reviewer, apply the same verification procedure in the current session. When starting fresh, use a supplied packet or recover what is available from the task and project. Ask only if a missing detail prevents meaningful verification.
+For a hosted PR, establish **two comparisons**. Use the merge base to attribute changes to the candidate. For submission readiness, resolve the named target branch independently in the **base repository**. A PR's recorded base SHA or a local remote-tracking ref can lag behind the branch. Check the PR head and state, mergeability, outstanding gates and linked issue resolution. If another change may already implement the request, inspect its actual behavior and identify remaining unique code or tests. An issue closure, green checks or a mergeable flag alone cannot establish equivalence. If the branch lookup fails, label its tip unverified. Local-only changes need no host lookup.
 
-Keep the packet short enough to use as the next reviewer's prompt. Include only entries that affect this review.
+## Reuse development context
 
-| Entry | What to carry |
-| --- | --- |
-| Task and target | Original request or issue reference, acceptance conditions, baseline and candidate identifiers. Identify staged, unstaged and relevant untracked inputs when the candidate is a working copy. |
-| Operational facts | Working directory, tool versions or configuration if relevant, known build/test commands, fixture location, and concise observed results. Attach a revision and source to each result where available. |
-| Source pointers | Paths, symbols, consumers, docs or short log excerpts worth opening. Prefer pointers the receiving reviewer can actually access. |
-| Assumptions, claims and unknowns | Label each separately. An interpretation needs an independent oracle. A reported pass without inspectable output is a claim. Flag missing artifacts, inaccessible session history or a stale revision. |
+Assemble the handoff from accessible evidence. Include the request, pinned inputs, source pointers, working commands and fixtures, prior observations with provenance, assumptions and missing information. Exclude credentials, private reasoning and unrelated session material. Keep it in the conversation or authorized handoff. For a handoff-only request, return the packet. For independent verification, send it directly to a fresh reviewer when authorized and available; otherwise verify in the current session. Consult the [handoff guide](references/handoff.md) when a packet must travel between environments.
 
-Exclude credentials, private reasoning and unrelated session material. Keep the packet in the conversation or an authorized host handoff. If a host cannot transfer context to a fresh session, return the packet to the requester. Never silently substitute a clean commit for a dirty candidate.
+## Test what a caller depends on
 
-## Establish what could break
+Establish expected behavior from requirements, documented contracts, real consumers and the baseline. Trace a changed value from its producer through a public caller. Identify what the existing tests actually assert, then choose a reachable input that could pass those assertions and still break the user's workflow.
 
-For shared behavior or unclear baseline attribution, consult the [investigation guide](references/investigation.md) to select a caller and a discriminating probe.
+When a change handles several supported shapes, states or operations independently, exercise an interaction that follows from the caller. Establish that the **combined case is supported** with the original caller, an unchanged operation or another independent oracle. Observe the result after the change, including a later read, update, export or reload when that is where the effect becomes visible. An invalid combination that fails before reaching the changed code supplies no defect evidence.
 
-Derive expected behavior from the request, documented contracts, existing consumers and relevant baseline behavior. Identify both the intended change and the behavior existing users still depend on. When sources conflict, record the discrepancy and verify whatever is unambiguous.
+When a change takes over dispatch previously handled by the language, framework or a shared utility, trace what the old dispatcher delegated to callers. Check a representative supported extension through the public entry point on both revisions. A confirmed failure settles the verdict; finish checking other independent contracts materially changed by the patch, or identify which remain unverified.
 
-Inspect the actual change, then follow affected behavior through its real entry points. For example, a new default can work for freshly created records while reopening older records produces a different result. Inspect the consuming code and its contract before choosing the probe. For an API change, also identify compatibility expectations for consumers outside the repository that the local suite cannot exercise.
-
-For each material risk, identify a reachable trigger, the observable result and the source of the expectation. Select risks from the actual code path, data lifecycle and supported environments. Broaden the investigation when a shared dependency, persisted data, recovery path or unexpected result changes the impact. Stop when material requirements and regressions have evidence or an explicit coverage gap.
-
-## Verify on the exact candidate
-
-Record the initial state before execution. Run the smallest relevant project check, inspect what it asserts, then exercise the uncovered behavior through a real caller when feasible. Use ordinary supported workflows, benign inputs and local test data. For a possible security defect, report source evidence and defensive checks. Keep executable exploitation and offensive automation outside QA.
-
-Use a disposable snapshot outside the implementation for anything that could write files, including builds, test discovery, caches and temporary probes. Preserve relevant local changes, dependencies and configuration in that snapshot, and isolate writable external services or data. Run directly only when the check preserves the original state. If faithful isolation is unavailable, report the blocked check and continue with available evidence. Never stash, reset, clean, fix, reformat or regenerate the user's files.
-
-Where attribution matters, run the same probe on the baseline and candidate under equivalent conditions. For an original bug, establish the baseline failure and candidate outcome where possible. For a regression, establish what previously worked. If both fail, investigate a pre-existing issue or setup problem. Rerun timing-sensitive observations before attributing them. Compare the original state at the end, including local edits and relevant untracked files. Disclose any discrepancy. Remove only disposable artifacts you created.
+Run the smallest relevant project check and the probes necessary to settle material risks. Isolate writable services and fixtures along with the source. If a check cannot run faithfully, record that gap and continue with independent evidence. Compare the same input on base and candidate under equivalent conditions. Distinguish a new regression, an incomplete fix, an older defect newly exposed, and unrelated pre-existing behavior. Confirm timing-sensitive observations before attributing them. The [investigation guide](references/investigation.md) gives worked examples for ambiguous cases. For security concerns, use source evidence and defensive checks.
 
 ## Report the decision
 
-Use the [reporting guide](references/reporting.md) when a finding needs a reproducible write-up or the evidence leaves the verdict uncertain.
+Lead with **ready for review**, **changes needed** or **inconclusive**, the revision and the reason. For hosted PRs, report the pinned behavior and the integration outcome separately. A correct but conflicting or superseded patch needs a submission decision even when the pinned implementation passes. If live target information is unavailable, qualify the readiness assessment while reporting everything verified locally.
 
-Lead with **ready for review**, **changes needed**, or **inconclusive**, and the evidence that determined it. Material unresolved requirements or blocked checks warrant an inconclusive result unless a confirmed blocking defect already determines the verdict.
+For each confirmed defect give the affected caller, trigger, expected and observed results, impact, evidence and baseline attribution. Keep plausible but unverified risks separate. Distinguish prior test claims from your own execution. Report which material requirements passed, failed or remain unverified, and what evidence would resolve significant gaps.
 
-- **Confirmed defects and regressions.** Give each distinct defect one entry. Include the affected caller and source location, trigger or minimal reproduction, expected and actual results, evidence, impact and baseline attribution when available. Include a cause only when supported.
-- **Requirement and regression coverage.** For each material behavior, state verified, failed or unverified. Identify the paths examined and the commands or observations that support the result. Distinguish what you ran on this candidate from evidence supplied in the handoff.
-- **Suspicions and limits.** Identify unresolved plausible failures, missing prerequisites, and what observation would settle them. Record any limitation on verifying the original workspace state.
-
-Combine empty sections into a short sentence. A clean result applies only to the revision, configurations and behaviors examined.
+Compare the original state at the end, including relevant pre-existing local edits and ignored files that tools could have touched. Git status alone cannot prove their contents stayed intact. Report observed discrepancies and uncertainty about their cause. Remove only scratch artifacts you created. Never stash, clean, reset or repair the user's checkout. Use the [reporting guide](references/reporting.md) when a mixed verdict needs a worked example.

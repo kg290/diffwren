@@ -7,7 +7,7 @@ Use a handoff when another agent or session will verify the change. Give the rev
 | Field | Useful content |
 | --- | --- |
 | Task | The request in the user's words and a link to its source. Include an acceptance example when the requester supplied one. |
-| Target | Repository, base, candidate, and whether the target includes local changes. For a PR, identify the reviewed head and its merge base. Branch names alone can move between handoff and execution. |
+| Target | Repository, base, candidate, and whether the target includes local changes. For a PR, include the reviewed head, merge base and observed target-branch tip. Include issue or merge status with its source and time when it affects submission. |
 | Operations | Working directory, relevant runtime, test entry point, required local fixtures and how to obtain an isolated copy. Supply a command's working directory if it changes the meaning. |
 | Evidence | Say who observed the result, on which revision and where the reviewer can inspect it. A developer's summary of a passing suite remains a reported result until independently verified. |
 | Unknowns | State missing inputs or ambiguities that could change the verdict. If a reviewer needs a private fixture in a different environment, identify its purpose and access requirement without putting its contents in the packet. |
