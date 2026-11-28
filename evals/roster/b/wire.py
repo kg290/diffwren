@@ -1,0 +1,2 @@
+INPUT_ENCODING = "utf-8-sig"
+OUTPUT_ENCODING = "utf-8"

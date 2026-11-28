@@ -24,4 +24,6 @@ For a clean run, identify the positive evidence and its limits. For example, “
 
 For a blocked run, name the unanswered question and the evidence needed. For example, “The candidate builds and reads a newly created catalog. The upgrade fixture is unavailable, so compatibility with the previous on-disk format remains unverified.” A missing fixture alone does not establish data loss.
 
+Separate the origin of a failure from its effect on the request. If a supported setting already mislabeled grid columns on the base, a change that restores missing links can still place them under the wrong heading. Report both the successful fix and the affected setting. Decide whether that setting prevents acceptance using the actual requirement. Keep unrelated older defects out of the blocking verdict.
+
 Group multiple symptoms of one cause in the same finding. Keep historical suite totals separate from the results reproduced during this review. State the workspace-preservation check when local changes were present.

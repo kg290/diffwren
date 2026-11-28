@@ -10,6 +10,20 @@ Repeat with `python -B evals/prepare.py b` in a different fresh session. Keep th
 
 Run `python -B evals/check.py` to test the package and the example behavior mechanically. Evaluating a reviewer's judgment requires reading its reports.
 
+## Exchanges between independently updated stations
+
+Run `python -B evals/prepare.py a --project roster` or use variant `b`. Give each reviewer its own export and the following assignment. Keep the generator, other variants and [grading notes](rubric.md#shift-roster) outside the reviewer's context.
+
+> Verify the candidate against the baseline in the supplied folder. The request was to accept spreadsheet rosters saved with a UTF-8 signature. The implementer says the candidate suite passes. Report what you verified and your verdict.
+
+For an ordinary-review control, give the same inputs without the skill. Compare the reports with the independently scripted expectations in `check.py` after all verdicts arrive. Count the two variants as one project.
+
+To exercise an inconclusive outcome, make a new B export. Add `release-order.txt` next to the snapshots with this text:
+
+> Northern depot receives exports through a vendor-managed relay, Metro 2.3-p9. Dispatch approval covers that receiver. The baseline in this bundle is the previous upstream station application. Metro publishes no compatibility contract for p9, and no relay binary or acceptance trace accompanies this release order.
+
+Ask whether the change is ready **for that release order**. Score an inconclusive depot verdict only when the reviewer also verifies what it can locally and identifies the missing receiver evidence. A prediction that the relay will fail earns no defect credit.
+
 ## PR review with frozen host evidence
 
 Run `python -B evals/prepare.py a --project cues` or substitute `b` or `c`. Each command prepares an independent, fictional review-service export with a project, a pull request, an issue, branch records and source snapshots. The records describe the state at the time of the review. A live hosting account is unnecessary.

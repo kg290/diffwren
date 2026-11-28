@@ -6,9 +6,14 @@ Start with one user-visible expectation. Trace the changed value from its produc
 | --- | --- | --- |
 | A collection grows or gains an end item | Index lookup, pagination, export and display | Last valid item, first out-of-range value, and the value returned through the public caller |
 | A new default or field appears | Loader, migration and save path | A record produced by the base versus one created by the candidate |
+| Separately deployed tools exchange an artifact | The producing command and the actual receiving version | Pass a real artifact from producer to consumer in the supported rollout order. Compare the decoded values. A same-version round trip can hide matching mistakes. |
 | A cache is populated earlier | Update, invalidation and repeated reads | Read before and after a real edit within the same session |
 | A retry or cancellation path changes | The observable operation and the owner of its resources | Cancel before completion, then perform the next supported operation and inspect the final state |
 | Two supported forms take different paths | A caller that combines them | Verify a mixed input with an independent oracle, then inspect the downstream state after updating or reloading |
+
+### When a passing test is ambiguous
+
+Use the same test input, assertion and runner on both revisions if the test also fits the base. Record the failure point. An import error, absent fixture or skipped browser cannot demonstrate the original defect. When the base lacks the whole interface, get expected behavior from an existing consumer or documented example. If a fixture replaces the component that matters, separate the behavior demonstrated in the fixture from behavior observed in the application.
 
 ### Worked reasoning from the Music Blocks trial
 
