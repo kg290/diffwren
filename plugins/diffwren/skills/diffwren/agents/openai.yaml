@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diffwren"
+  short_description: "Verify a change and check its callers for regressions"
+  default_prompt: "Use $diffwren to independently verify this change."
