@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="332" viewBox="0 0 560 332" role="img" aria-labelledby="title desc">
+  <title id="title">Same agenda patch, two repository verdicts</title>
+  <desc id="desc">In the Diffwren 0.7 trial, repository A needed changes because the contributor owed a release note. Repository B was ready for review because maintainers write the notes after merge.</desc>
+  <rect width="560" height="332" rx="12" fill="#102f28"/>
+  <path d="M2 77H558V320Q558 330 548 330H12Q2 330 2 320Z" fill="#fff3da"/>
+
+  <!-- A common change splits into two independent repository reviews. -->
+  <g fill="none" stroke-width="4">
+    <path d="M36 50V77" stroke="#fff3da"/>
+    <path d="M36 77V234Q36 263 63 263H75" stroke="#386452"/>
+    <path d="M36 94V111Q36 137 63 137H75" stroke="#a13e1c"/>
+  </g>
+  <circle cx="36" cy="39" r="13" fill="#102f28" stroke="#fff3da" stroke-width="4"/>
+  <path d="M30 39H42M36 33V45" fill="none" stroke="#fff3da" stroke-width="2.5"/>
+
+  <text x="72" y="50" fill="#fff3da" font-family="Georgia, 'Times New Roman', serif" font-size="36">Same agenda patch</text>
+  <text x="530" y="46" text-anchor="end" fill="#fff3da" font-family="Consolas, monospace" font-size="19" letter-spacing="1">0.7 TRIAL</text>
+
+  <g stroke="#a13e1c" stroke-width="3" fill="#fff3da">
+    <path d="M82 122L95 129V145L82 152L69 145V129Z"/>
+    <path d="M76 137H88"/>
+  </g>
+  <circle cx="82" cy="263" r="14" fill="#386452"/>
+  <path d="M75 263L80 268L89 257" fill="none" stroke="#fff3da" stroke-width="3"/>
+  <path d="M110 203H530" stroke="#c7bfa8"/>
+
+  <g font-family="Consolas, monospace" font-size="19" font-weight="bold" letter-spacing="1.5">
+    <text x="110" y="111" fill="#923617">REPO A</text>
+    <text x="110" y="237" fill="#285640">REPO B</text>
+  </g>
+  <g fill="#102f28" font-family="Georgia, 'Times New Roman', serif" font-size="39">
+    <text x="108" y="150">Changes needed</text>
+    <text x="108" y="276">Ready for review</text>
+  </g>
+  <g fill="#283c32" font-family="Arial, Helvetica, sans-serif" font-size="23">
+    <text x="110" y="181">Contributor must add a release note.</text>
+    <text x="110" y="307">Maintainers write notes after merge.</text>
+  </g>
+</svg>
