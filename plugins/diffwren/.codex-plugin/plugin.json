@@ -1,6 +1,6 @@
 {
   "name": "diffwren",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Find what you missed before opening an upstream PR. Diffwren checks your finished patch against the repository's contribution rules and affected workflows.",
   "skills": "./skills/",
   "interface": {

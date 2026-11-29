@@ -45,6 +45,13 @@ class DiffwrenChecks(unittest.TestCase):
         manifest = json.loads((plugin / ".codex-plugin/plugin.json").read_text())
         self.assertEqual(manifest["name"], "diffwren")
         skill = (plugin / manifest["skills"] / "diffwren").resolve()
+        claude_catalog = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        claude_sources = [e["source"] for e in claude_catalog["plugins"] if e["name"] == manifest["name"]]
+        self.assertEqual([(ROOT / s).resolve() for s in claude_sources], [plugin])
+        claude_manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text())
+        self.assertEqual(claude_manifest["name"], manifest["name"])
+        self.assertEqual(claude_manifest["version"], manifest["version"])
+        self.assertEqual(skill, (plugin / "skills/diffwren").resolve())
         self.assertTrue(skill.is_relative_to(plugin))
         self.assertTrue((skill / "agents/openai.yaml").is_file())
         entrypoint = (skill / "SKILL.md").read_text(encoding="utf-8")
