@@ -47,7 +47,7 @@ codex plugin add diffwren@validation
 codex plugin list --marketplace validation --json
 ```
 
-The listing should show `diffwren` installed and enabled.
+The listing should show `diffwren` installed and enabled. Now open the project containing the change you want reviewed in Codex. The Diffwren clone above is the plugin source.
 
 ### Claude Code
 
@@ -65,13 +65,19 @@ Start a fresh Claude Code session in the repository you want to review and enter
 
 In the Codex composer, type **`@diffwren`**, select **Diffwren**, then add your request. You can also use the skill picker with **`/diffwren`**. Open a fresh chat if the picker hasn’t refreshed after installation.
 
+If the original task is already in the development chat, “verify this change” is enough to start. In a fresh chat, give the reviewer the change to examine and the behavior you expect. For example: `@diffwren review my branch against stable. Cancelling an import should leave the existing records intact.`
+
 | What you’re working on | What to ask |
 | --- | --- |
 | A local change in progress | `@diffwren verify my working changes against the original request` |
+| Changes selected for the next commit | `@diffwren verify only what I staged` |
+| A repair after review | `@diffwren recheck the findings in this report on the updated branch. Which can I close?` |
 | A finished open-source contribution | `@diffwren verify this before I open the PR` |
 | An existing pull request | `@diffwren verify <PR URL> against the issue and current target branch` |
 | A development chat with useful setup history | `Use Diffwren to hand this change to a fresh reviewer and return its findings` |
 | A packet for another session | `Prepare a Diffwren handoff for this change` |
+
+For a follow-up, include the earlier report or a pointer the reviewer can open. You get an outcome for each finding, with the revision and observation that support it. [Example with one repaired finding and one still open](evals/follow-up.md#observed-recheck)
 
 <details>
 <summary><strong>What context reaches a fresh reviewer?</strong></summary>

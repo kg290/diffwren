@@ -4,6 +4,21 @@ Start with one user-visible expectation. Trace the changed value from its produc
 
 For security concerns, use source evidence and defensive checks.
 
+## Choose the comparison
+
+Use the project's own revision system. For Git, these read-only views answer different questions. Run from the implementation checkout and resolve the named refs before relying on them.
+
+| Assignment | Evidence that defines the target |
+| --- | --- |
+| “Check what I staged” | Inspect the index with `git diff --cached`, which compares it to HEAD when a commit exists. Execute an isolated copy of the indexed files so later edits cannot mask a failure. |
+| “Check my uncommitted changes” | Compare the working files to HEAD, and inspect untracked inputs from `git --no-optional-locks status --short --untracked-files=all`. A diff of tracked files alone can omit a required helper. |
+| “Review this branch” | Identify the intended destination from the request, PR or repository evidence. Compare from the merge base, e.g. `git diff <target>...HEAD`. Status only describes local changes. A branch's tracking remote can point to the contributor's own feature branch. |
+| “Review everything I have locally” | Include the branch changes and relevant staged, unstaged and untracked inputs. State whether the verdict covers the working version or a narrower submission snapshot. |
+
+Give a snapshot without revision history a usable identity such as its supplied label and the relevant file fingerprints. If the target moved, keep completed observations pinned and recheck the paths the intervening changes affect.
+
+## Pick the next probe
+
 | Signal in the change | Follow it to | Useful comparison |
 | --- | --- | --- |
 | A collection grows or gains an end item | Index lookup, pagination, export and display | Last valid item, first out-of-range value, and the value returned through the public caller |
@@ -11,6 +26,8 @@ For security concerns, use source evidence and defensive checks.
 | Separately deployed tools exchange an artifact | The producing command and the actual receiving version | Pass a real artifact from producer to consumer in the supported rollout order. Compare the decoded values. A same-version round trip can hide matching mistakes. |
 | A cache is populated earlier | Update, invalidation and repeated reads | Read before and after a real edit within the same session |
 | A retry or cancellation path changes | The observable operation and the owner of its resources | Cancel before completion, then perform the next supported operation and inspect the final state |
+| One operation affects several pieces of state | The caller that can observe a partially completed operation | Establish the promised failure semantics. Exercise an ordinary rejection or interruption and inspect the state that a subsequent caller actually sees. Some APIs explicitly permit partial success. |
+| Work that once crossed a boundary incrementally now crosses it as a group | The first consumer that must accept the whole group | Check what limits that consumer imposes. Compare the old and new paths with a realistic workload near a relevant limit. Small happy-path tests can pass even when a supported workload no longer fits. |
 | Two supported forms take different paths | A caller that combines them | Verify a mixed input with an independent oracle, then inspect the downstream state after updating or reloading |
 
 ### When a passing test is ambiguous
@@ -18,6 +35,8 @@ For security concerns, use source evidence and defensive checks.
 Use the same test input, assertion and runner on both revisions if the test also fits the base. Record the failure point. An import error, absent fixture or skipped browser cannot demonstrate the original defect. When the base lacks the whole interface, get expected behavior from an existing consumer or documented example. If a fixture replaces the component that matters, separate the behavior demonstrated in the fixture from behavior observed in the application.
 
 For example, a timeout test may observe a worker's cancellation signal even when the job still holds a slot. If the scheduler promises to release the slot, enqueue a second job at capacity and observe whether it starts. That checks the consequence at the consumer.
+
+When repeated runs disagree, record the input, initial state, scheduling condition and observed frequency. Prefer a controllable event or a deterministic fixture over an arbitrary sleep. If attribution is still uncertain, report the observation and what would distinguish a product failure from an environment failure.
 
 ### Preserve the candidate
 

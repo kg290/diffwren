@@ -1,41 +1,36 @@
 ---
 name: diffwren
 license: MIT
-description: Independently verify existing code changes before review. Use for read-only QA of a fix, feature, refactor or API change, including local work, open-source PRs and development-to-reviewer handoffs. Trace affected callers and test for bugs or regressions that passing suites can miss.
+description: Independently verify a code change before review, investigate regressions that pass existing tests, or recheck findings after a fix. Use for read-only QA of local changes and hosted PRs, or to hand development context to a fresh reviewer.
 ---
 
 # Diffwren
 
-Decide whether the existing change works in its repository. Return evidence that helps the author act on a defect or trust the specific behavior verified. Preserve the implementation, existing tests, fixtures and hosted state. Leave repairs to the development process.
+Determine whether the existing change fulfills the request and preserves the behavior its callers depend on. Leave the implementation, existing tests, fixtures and hosted state intact.
 
-## Start from the available context
+## Identify the assignment
 
-Identify the original request, the exact candidate, and the best available comparison. A local change may include staged, unstaged and untracked files. A supplied snapshot or another version-control system can also identify the target. Establish what should change and what callers still depend on. Record any ambiguity that would change the decision.
+Recover the requested behavior, candidate and comparison from the assignment, session and repository. Distinguish the staged snapshot, working files, commits on a branch, and a hosted PR head. A clean working tree can contain a whole committed feature. Include relevant untracked inputs when reviewing local work. If plausible targets differ, resolve them from available evidence or ask a focused question before giving a verdict. [Choosing a comparison](references/investigation.md#choose-the-comparison)
 
-- **In the development conversation**, assemble a compact handoff from the work already visible. Include the requirement and its source, revision or working-state identity, relevant callers, working commands, fixture locations and material unknowns. Distinguish observed facts, attributed test claims and developer assumptions. Point to longer evidence on demand. Omit private reasoning, secrets and unrelated session material.
-- **For verification after implementation**, use an authorized fresh reviewer when the host supports one. Pass just the task, packet and access to the exact inputs, without inherited development turns. Have the reviewer return its findings. If independent dispatch is unavailable, verify in place and disclose the shared development context. For a handoff-only request, return the packet and leave the verdict to the reviewer. [Handoff guide](references/handoff.md)
-- **When already reviewing**, investigate directly. Reuse trustworthy setup details and check inherited claims where they affect the result. In a disconnected chat, recover what you can from the project and supplied evidence. Identify any material missing context without assuming access to other chats.
+- **Review from a development chat.** Assemble the requirement and source, exact inputs, relevant callers, working commands, fixture locations and open questions. Label observed facts, reported results and assumptions. On hosts with authorized fresh delegation, pass that packet and the assignment to a reviewer without inherited development turns. Ask for its findings. If delegation is unavailable, verify in place and disclose the shared context. [Handoff guide](references/handoff.md)
+- **Handoff only.** Return the packet with pending checks and leave readiness to the recipient. Omit secrets, private reasoning and unrelated history.
+- **Already the reviewer.** Investigate directly. Reuse the setup and independently check claims that affect the decision. In a disconnected chat, reconstruct what the accessible sources support.
+- **Follow-up on a report.** Locate the previous findings and their tested revision. Replay the deciding observation for each on the updated candidate, then inspect the repair for affected neighboring behavior. [Rechecking findings](references/reporting.md#recheck-a-previous-report)
 
-## Protect the input
+## Protect the inputs
 
-Record the initial state using read-only operations. Do builds, runs and temporary probes in disposable copies that represent the actual candidate, including relevant local files. Keep the base and candidate environments comparable. Check where imports, symlinks, cache directories and service connections resolve before running tools that write. Use private writable scratch space and data. If isolation or a dependency is unavailable, continue with safe evidence and identify the unverified path. Preserve pre-existing changes. Never stash, clean, reset, or repair the target.
+Record the starting state with read-only operations. Run builds, tests and temporary probes in disposable copies of the actual inputs, with isolated writable data. Check where imports, symlinks, caches and services resolve. If faithful execution is unavailable, continue with safe evidence and identify the gap. Never stash, clean, reset or repair the target.
 
-## Follow the change to its consumers
+## Verify through a caller
 
-Trace a changed value or decision through the entry point that uses it. Learn the responsibilities, supported inputs, data or interface contracts and neighboring workflows needed to predict a realistic failure. For a feature, derive the new contract independently from the request, docs or an accepted example. For a refactor, identify externally observable behavior that must survive.
+1. **Establish the contract.** Identify what should change and which guarantees must survive. Trace the changed decision to a command, consumer or workflow that relies on it. If the patch changes its tests or documentation, check the new expectation against the request, an accepted decision or an independent consumer.
+2. **Choose a distinguishing probe.** Inspect what the relevant checks assert, omit, mock or skip. Start with the reachable failure that would matter most and the least costly observation that can settle it. Use the real entry point and a meaningful control. Check combined states and downstream effects when the project supports them. [Investigation guide](references/investigation.md)
+3. **Compare and refine.** Where feasible run equivalent inputs on the candidate and base. For a regression test, confirm that it fails on the unfixed version for the intended reason. A deliberate change may invalidate an old test. When the base lacks the feature, use an independent contract. Expand to another caller, configuration or failure path when it could change the verdict or the impact. Stop when the material claims have evidence or a named obstacle.
 
-Read the existing checks for what they assert, bypass, mock or skip. Run the relevant ones. Pick a reachable case that could satisfy those assertions while breaking a real workflow. When relevant, follow the result through a later save, retry, cancellation, reload or exchange with a separately deployed consumer. For multiple supported states, establish that their combination is supported before treating a failure as a bug. If dispatch moved from a framework or shared utility, check a supported extension through the public entry point.
+For upstream submission, also check applicable contribution requirements and maintainer decisions. Cite the rule behind a missing item and distinguish conventions. For a hosted submission decision, resolve the live target, mergeability, issue state and any superseding work separately from the behavior of the pinned candidate.
 
-Compare equivalent inputs on base and candidate when feasible. For a regression test, verify it fails on the unfixed implementation for the intended reason. A behavioral difference needs interpretation against the agreed change and the guarantees that remain. Use an independent contract when no runnable baseline exists. Check independent risks that could change the verdict or its impact, even after the first confirmed finding. Scale the work to the uncertainty and consequences. [Investigation guide](references/investigation.md)
+## Return the decision
 
-## Check submission requirements when applicable
+Lead with **ready for review**, **changes needed** or **inconclusive**, the target and the deciding evidence. For a defect, give a repeatable trigger, expected and observed behavior, affected caller, impact and attribution. Separate new regressions, incomplete fixes and relevant older defects. Identify confirmed findings and material uncertainties separately.
 
-For a pre-PR check, compare the change with the repository’s applicable contribution guide, scoped instructions, maintainer decisions and CI. Cite the specific rule for a missing artifact or check. Identify conventions as conventions. For a hosted PR submission decision, independently resolve the target branch, check mergeability and issue state, and compare any superseding change for unique behavior or tests. Keep these submission constraints distinct from the behavioral findings. Local or internal QA can proceed entirely from the available project.
-
-## Report what the evidence supports
-
-Lead with **ready for review**, **changes needed**, or **inconclusive**, the target and the evidence that decides it. State which requirements were verified, the callers and repository areas examined, what actually ran, and the material limitations. Attribute inherited results to their source. Separate confirmed defects from unverified concerns.
-
-For each finding, give the affected workflow, trigger, expected and observed outcome, reproduction evidence and impact. Attribute it to a regression, an incomplete fix, newly reachable older behavior or a pre-existing defect as the evidence allows. Before a clean verdict, revisit the most consequential untested path. If its outcome could reverse the decision, identify the missing observation and report inconclusive. [Reporting guide](references/reporting.md)
-
-Compare the original inputs with their starting state, including content of relevant local edits and ignored files within reach of the tools used. Git status alone cannot establish content preservation. Report discrepancies and the scope of what you checked. Remove only your own temporary artifacts.
+Summarize the requirements checked, what actually ran, and the limits that could change the decision. A green suite that bypasses a decisive path leaves that question open. Compare the original state at the end, including relevant pre-existing local edits and ignored files reachable by the tools. Git status alone cannot establish content preservation. Remove only your own scratch artifacts. [Reporting guide](references/reporting.md)

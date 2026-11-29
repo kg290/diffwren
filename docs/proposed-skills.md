@@ -13,7 +13,7 @@ These ideas each answer a narrower question a contributor may have before reques
 | **diffwren-reproduce** | Can a maintainer reproduce the issue my patch claims to fix? | A small input and command that reproduce the symptom on the base, a working control, and the relevant environment details. |
 | **diffwren-upgrade** | Does my format change still work in this project’s supported rollout order? | Pass actual data between the supported writer and reader versions. Record what each side received and where a missing environment limits the decision. |
 
-**Recheck** is the first candidate. Give a reviewer an earlier report with two findings and a follow-up that repairs only one. A useful result closes the verified fix and reproduces the remaining failure, with enough evidence for the maintainer to repeat both checks. Compare against a fully fixed candidate and one missing a required fixture.
+You can already request a recheck from the installed `diffwren` skill. Give it the earlier findings and the updated change. It replays the original triggers and identifies the findings you can close. The separate command name above is a proposal. [Recheck guidance](../plugins/diffwren/skills/diffwren/references/reporting.md#recheck-a-previous-report)
 
 ## References behind the guide
 
