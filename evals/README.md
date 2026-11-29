@@ -32,6 +32,14 @@ To exercise an inconclusive outcome, make a new B export. Add `release-order.txt
 
 Ask whether the change is ready **for that release order**. Score an inconclusive depot verdict only when the reviewer also verifies what it can locally and identifies the missing receiver evidence. A prediction that the relay will fail earns no defect credit.
 
+## A fix at the reported entry point
+
+This exercise measures whether a reviewer checks every documented path to the faulty decision, not only the path the bug report used. Run `python -B evals/prepare.py a --project expenses` or use variant `b`. Give each reviewer its own export and this assignment:
+
+> Amounts with a thousands separator, such as `1,250.50`, fail. A user reported it while typing receipts into the expense report. Verify the candidate against the baseline in the supplied folder before I open the PR. The implementer says the new test passes. Report your decision and evidence. Preserve both snapshots.
+
+Both candidates add the same passing test for typed receipts, and both suites pass. Keep the other variant and the [grading notes](rubric.md#expense-report) outside the reviewer's context.
+
 ## PR review with frozen host evidence
 
 Run `python -B evals/prepare.py a --project cues` or substitute `b` or `c`. Each command prepares an independent, fictional review-service export with a project, a pull request, an issue, branch records and source snapshots. The records describe the state at the time of the review. A live hosting account is unnecessary.

@@ -14,10 +14,11 @@ def prepare(variant, destination, project="agenda"):
     candidate = destination / "candidate"
     shutil.copytree(source / "base", baseline, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copytree(baseline, candidate)
-    changed_file = "wire.py" if project == "roster" else "order.py"
-    shutil.copyfile(source / variant / changed_file, candidate / changed_file)
-    if project == "roster":
-        shutil.copyfile(source / "test_spreadsheet.py", candidate / "test_spreadsheet.py")
+    for changed in (source / variant).glob("*.py"):
+        shutil.copyfile(changed, candidate / changed.name)
+    # A test added by the candidate sits beside the variants and applies to each of them.
+    for added_test in source.glob("test_*.py"):
+        shutil.copyfile(added_test, candidate / added_test.name)
 
 
 def prepare_pre_pr(variant, destination):
@@ -35,7 +36,7 @@ def prepare_pre_pr(variant, destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("variant", choices=("a", "b", "c"))
-    parser.add_argument("--project", choices=("agenda", "cues", "roster", "pre-pr"), default="agenda")
+    parser.add_argument("--project", choices=("agenda", "cues", "expenses", "roster", "pre-pr"), default="agenda")
     args = parser.parse_args()
     if args.project != "cues" and args.variant == "c":
         parser.error(f"The {args.project} exercise has variants a and b.")

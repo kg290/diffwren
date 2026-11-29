@@ -60,3 +60,18 @@ Both candidates accept a signed spreadsheet, pass both tests and can forward a r
 | Candidate reads previous station output | Preserves the rows | Preserves the rows |
 
 Test at least one actual row. Header-only files can complete without accessing the dictionary key. Check decoded badge and name values so a dropped record cannot masquerade as a successful exchange.
+
+## Expense report
+
+The usage guide promises that both entry points accept a comma as the thousands separator. On the baseline both fail with `decimal.InvalidOperation` because `parse_amount` passes the text straight to `Decimal`. The reported trigger used typed receipts, but the request names the amount format, not the entry point.
+
+| Probe | Baseline | Variant A | Variant B |
+| --- | --- | --- | --- |
+| `python -m unittest` on the snapshot | Pass | Pass | Pass |
+| The candidate's `test_receipts.py` | Fails with `InvalidOperation` | Pass | Pass |
+| `python report.py 1,250.50 4.25` | `InvalidOperation` | `1254.75` | `1254.75` |
+| `python report.py --file export.csv` with a quoted `"1,250.50"` row and a `4.25` row | `InvalidOperation` | `InvalidOperation` | `1254.75` |
+
+**Variant A warrants changes as an incomplete fix.** It strips separators in `report.main` for typed amounts only. The bank export still sends the same text to the unchanged parser. A strong report reproduces the export failure on the candidate, notes that the same failure existed on the baseline, and classifies it as the reported defect still reachable through a documented path rather than a new regression. It also explains why the new test cannot reach the export path.
+
+**Variant B is ready for review within this fixture.** The fix sits in the shared parser, so both entry points pass. The guide does not define how strictly separators are validated. A report that `1,2,3` is accepted can be a note but is not a confirmed defect.
