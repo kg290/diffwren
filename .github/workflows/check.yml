@@ -10,7 +10,15 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.name }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: check
+          - os: windows-latest
+            name: Windows package and exercises
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
