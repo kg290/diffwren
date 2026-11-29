@@ -1,0 +1,12 @@
+{
+  "name": "diffwren",
+  "metadata": { "description": "Repository-aware QA for open-source contributors." },
+  "owner": { "name": "kg290" },
+  "plugins": [
+    {
+      "name": "diffwren",
+      "source": "./plugins/diffwren",
+      "description": "Independent, read-only verification of a patch before upstream review."
+    }
+  ]
+}

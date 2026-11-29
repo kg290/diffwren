@@ -12,7 +12,7 @@
   <a href="https://github.com/kg290/diffwren/actions/workflows/check.yml"><img src="https://github.com/kg290/diffwren/actions/workflows/check.yml/badge.svg?branch=main" alt="Live status of package and exercise checks"></a>
 </p>
 
-<p align="center"><a href="#install"><strong>Install in Codex</strong></a> · <a href="#what-a-finding-looks-like">Watch a review</a> · <a href="#how-we-evaluate-it">Explore the benchmarks</a> · <a href="qa-runs/README.md">Field reports</a></p>
+<p align="center"><a href="#codex"><strong>Codex</strong></a> · <a href="#claude-code"><strong>Claude Code</strong></a> · <a href="#what-a-finding-looks-like">Watch a review</a> · <a href="#how-we-evaluate-it">Benchmarks</a> · <a href="qa-runs/README.md">Field reports</a></p>
 
 ```text
 @diffwren verify this before I open the PR
@@ -35,6 +35,8 @@ A second candidate sorts the same input and preserves both IDs. The identical pr
 
 ## Install
 
+### Codex
+
 From a Codex CLI with plugin support, register this checkout as a local marketplace. Keep the checkout available as the plugin source.
 
 ```sh
@@ -45,7 +47,19 @@ codex plugin add diffwren@validation
 codex plugin list --marketplace validation --json
 ```
 
-The listing should show `diffwren` installed and enabled. For another host with Agent Skills support, copy the standalone skill directory into its skill discovery location. [Standalone skill](plugins/diffwren/skills/diffwren)
+The listing should show `diffwren` installed and enabled.
+
+### Claude Code
+
+Run these commands in your terminal to register the GitHub marketplace and install Diffwren.
+
+```sh
+claude plugin marketplace add kg290/diffwren
+claude plugin install diffwren@diffwren
+claude plugin details diffwren
+```
+
+Start a fresh Claude Code session in the repository you want to review and enter `/diffwren:diffwren verify this before I open the PR`. Claude Code 2.1.318 also exposes the alias `/diffwren`. Both hosts use the same skill and references. For another host with Agent Skills support, copy the standalone skill directory into its skill discovery location. [Standalone skill](plugins/diffwren/skills/diffwren)
 
 ## Run a review
 
