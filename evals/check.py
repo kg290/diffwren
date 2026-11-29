@@ -119,6 +119,25 @@ class DiffwrenChecks(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError, "skipped=1"):
                 check_fixture_suite(folder)
 
+    def test_repository_links_resolve(self):
+        # Relative links and same-repository anchors in tracked Markdown must point at real targets.
+        pages = [ROOT / name for name in subprocess.check_output(
+            ["git", "ls-files", "-z", "*.md"], cwd=ROOT, text=True).split("\0") if name]
+        self.assertTrue(pages)
+        anchors = {page: markdown_anchors(page.read_text(encoding="utf-8")) for page in pages}
+        for page in pages:
+            text = re.sub(r"(?ms)^```.*?^```", "", page.read_text(encoding="utf-8"))
+            targets = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:href|src|srcset)="([^"]+)"', text)
+            for target in targets:
+                if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
+                    continue
+                path, _, fragment = target.partition("#")
+                with self.subTest(page=str(page.relative_to(ROOT)), link=target):
+                    resolved = (page.parent / path).resolve() if path else page
+                    self.assertTrue(resolved.exists())
+                    if fragment and resolved.suffix == ".md":
+                        self.assertIn(fragment, anchors[resolved])
+
     def test_installed_skill_resources(self):
         catalog = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
         entries = [entry for entry in catalog["plugins"] if entry["name"] == "diffwren"]
@@ -321,6 +340,17 @@ class DiffwrenChecks(unittest.TestCase):
                     self.assertTrue(pr["mergeable"])
                     self.assertEqual(issue["state"], "open")
                     self.assertEqual(target, base)
+
+
+def markdown_anchors(text):
+    """Return the heading anchors GitHub generates for a Markdown page."""
+    anchors, seen = set(), {}
+    for heading in re.findall(r"(?m)^#{1,6} (.+)$", re.sub(r"(?ms)^```.*?^```", "", text)):
+        slug = re.sub(r"[^\w\- ]", "", re.sub(r"[`*_]", "", heading.strip().lower())).replace(" ", "-")
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(slug if count == 0 else f"{slug}-{count}")
+    return anchors
 
 
 def check_fixture_suite(folder):

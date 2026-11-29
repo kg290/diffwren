@@ -18,9 +18,17 @@ jobs:
             name: check
           - os: windows-latest
             name: Windows package and exercises
+          # CONTRIBUTING.md promises Python 3.9 or later.
+          - os: ubuntu-latest
+            name: Python 3.9 minimum
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - if: matrix.python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
       - run: python -B evals/check.py
