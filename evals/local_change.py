@@ -33,6 +33,7 @@ def prepare(variant, folder):
         )
 
     git("init", "--quiet", "--template=", "--initial-branch=main")
+    git("config", "--local", "core.excludesFile", os.devnull)
     write(folder, "README.md", """
         # Station dispatch
 

@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -25,12 +26,17 @@ class DiffwrenChecks(unittest.TestCase):
     def test_local_change_keeps_saved_jobs_only_on_control(self):
         for variant in ("a", "b"):
             with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temp:
-                repo = Path(temp)
-                prepare_local(variant, repo)
+                repo = Path(temp) / "checkout"
+                repo.mkdir()
+                config = Path(temp) / "config"
+                (config / "git").mkdir(parents=True)
+                (config / "git/ignore").write_text("*.job\nnicknames.py\n", encoding="utf-8")
+                with patch.dict(os.environ, {"XDG_CONFIG_HOME": str(config)}):
+                    prepare_local(variant, repo)
                 git_env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
-                git_env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+                git_env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", XDG_CONFIG_HOME=str(config))
                 status = subprocess.check_output(
-                    ["git", "-c", f"core.excludesFile={os.devnull}", "--no-optional-locks", "status", "--porcelain"],
+                    ["git", "--no-optional-locks", "status", "--porcelain"],
                     cwd=repo, text=True,
                     env=git_env,
                 ).splitlines()
