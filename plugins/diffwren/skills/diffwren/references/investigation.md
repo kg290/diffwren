@@ -2,6 +2,8 @@
 
 Start with one user-visible expectation. Trace the changed value from its producer to a caller that consumes it, and identify what that caller assumes. Choose a concrete input that distinguishes correct behavior from a plausible failure.
 
+For security concerns, use source evidence and defensive checks.
+
 | Signal in the change | Follow it to | Useful comparison |
 | --- | --- | --- |
 | A collection grows or gains an end item | Index lookup, pagination, export and display | Last valid item, first out-of-range value, and the value returned through the public caller |
@@ -15,9 +17,7 @@ Start with one user-visible expectation. Trace the changed value from its produc
 
 Use the same test input, assertion and runner on both revisions if the test also fits the base. Record the failure point. An import error, absent fixture or skipped browser cannot demonstrate the original defect. When the base lacks the whole interface, get expected behavior from an existing consumer or documented example. If a fixture replaces the component that matters, separate the behavior demonstrated in the fixture from behavior observed in the application.
 
-### Choosing an agenda export probe
-
-An agenda contributor changed title ordering to ignore case. The existing test exports `Tutorial` and `Demo`, which sort the same way under either ordering rule. Run `python agenda.py 1:alpha 2:Bravo` in each disposable snapshot. The new behavior should put `alpha` first. Compare the complete exported lines against the CLI contract in the project's README so the check observes what a user receives.
+For example, a timeout test may observe a worker's cancellation signal even when the job still holds a slot. If the scheduler promises to release the slot, enqueue a second job at capacity and observe whether it starts. That checks the consequence at the consumer.
 
 ### Preserve the candidate
 
@@ -30,4 +30,4 @@ An agenda contributor changed title ordering to ignore case. The existing test e
 
 On GitHub, read the base repository and branch name from the PR, then resolve that branch in a separate read. For example, for a PR targeting the base repository's `main`, `gh api repos/OWNER/REPO/git/ref/heads/main --jq .object.sha` returns the branch tip. Compare it with the pinned merge base and candidate. Use the host's corresponding branch record for another provider or a frozen export. Report the source of each revision when they disagree.
 
-A failing candidate and passing base under equivalent conditions establish a regression. If both fail in the same way, inspect the requirement and its scope. A changed feature can also make an older defect reachable through an ordinary workflow for the first time. Record both the newly reachable input and where the underlying behavior originated. If the base lacks the feature entirely, use a contract or an independent oracle for the new behavior and disclose that a direct comparison is unavailable.
+If only the candidate fails, determine whether the expectation still applies. A request to remove a deprecated option can legitimately break an old test that requires the option to succeed. A supported option that breaks in the same parser is a separate finding. If both revisions fail, establish whether the change makes the older defect reachable through a new workflow. If the base lacks the feature, use the agreed contract or an independent oracle and disclose the comparison limit.

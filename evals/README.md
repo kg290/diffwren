@@ -1,6 +1,6 @@
 # Evaluate a Diffwren review
 
-For the contributor workflow, start with the [pre-PR exercise](pre-pr.md). It holds the code constant and changes what the repository asks of contributors.
+For a local change without a remote, try the [working-tree review](local-change.md). It tests whether the reviewer can distinguish a requested behavior change from a regression through another caller. For contributor requirements, the [pre-PR exercise](pre-pr.md) holds the code constant and varies the repository's release-note policy.
 
 ## A regression in an export
 
