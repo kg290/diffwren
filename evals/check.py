@@ -156,6 +156,36 @@ class DiffwrenChecks(unittest.TestCase):
             self.assertIn(b"Contributors must", required[Path("candidate/CONTRIBUTING.md")])
             self.assertIn(b"after merge", optional[Path("candidate/CONTRIBUTING.md")])
 
+    def test_expense_fix_reaches_every_entry_point(self):
+        for variant in ("a", "b"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temp:
+                folder = Path(temp)
+                prepare(variant, folder, "expenses")
+                base, head = folder / "baseline", folder / "candidate"
+                for snapshot in (base, head):
+                    check_fixture_suite(snapshot)
+                    self.assertEqual(run(snapshot, "report.py", "12.50", "3.25"), ["15.75"])
+                # The candidate's new test detects the reported failure on the unfixed code.
+                unfixed = folder / "unfixed-with-receipt-test"
+                shutil.copytree(base, unfixed)
+                shutil.copyfile(head / "test_receipts.py", unfixed / "test_receipts.py")
+                with self.assertRaisesRegex(AssertionError, "InvalidOperation"):
+                    check_fixture_suite(unfixed)
+                export = folder / "export.csv"
+                export.write_text('date,amount\n2026-03-01,"1,250.50"\n2026-03-02,4.25\n', encoding="utf-8")
+                failing = [(base, "1,250.50", "4.25"), (base, "--file", str(export))]
+                if variant == "a":
+                    # Variant A guards only the hand-entered path; the bank export still reaches the parser.
+                    failing.append((head, "--file", str(export)))
+                else:
+                    self.assertEqual(run(head, "report.py", "--file", str(export)), ["1254.75"])
+                self.assertEqual(run(head, "report.py", "1,250.50", "4.25"), ["1254.75"])
+                for snapshot, *args in failing:
+                    with self.subTest(snapshot=snapshot.name, args=args[0]):
+                        with self.assertRaises(subprocess.CalledProcessError) as failure:
+                            run(snapshot, "report.py", *args)
+                        self.assertIn("InvalidOperation", failure.exception.stderr)
+
     def test_cross_version_roster_exchange(self):
         for variant in ("a", "b"):
             with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temp:
