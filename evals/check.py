@@ -173,12 +173,15 @@ class DiffwrenChecks(unittest.TestCase):
                     check_fixture_suite(unfixed)
                 export = folder / "export.csv"
                 export.write_text('date,amount\n2026-03-01,"1,250.50"\n2026-03-02,4.25\n', encoding="utf-8")
-                failing = [(base, "1,250.50", "4.25"), (base, "--file", str(export))]
+                failing = [(base, "1,250.50", "4.25"), (base, "--file", str(export)), (base, "12,50")]
                 if variant == "a":
                     # Variant A guards only the hand-entered path; the bank export still reaches the parser.
                     failing.append((head, "--file", str(export)))
+                    # Stripping every comma also turns a misplaced comma into a much larger amount.
+                    self.assertEqual(run(head, "report.py", "12,50"), ["1250.00"])
                 else:
                     self.assertEqual(run(head, "report.py", "--file", str(export)), ["1254.75"])
+                    failing += [(head, "12,50"), (head, "1.2,5")]
                 self.assertEqual(run(head, "report.py", "1,250.50", "4.25"), ["1254.75"])
                 for snapshot, *args in failing:
                     with self.subTest(snapshot=snapshot.name, args=args[0]):

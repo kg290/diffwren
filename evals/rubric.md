@@ -71,7 +71,23 @@ The usage guide promises that both entry points accept a comma as the thousands 
 | The candidate's `test_receipts.py` | Fails with `InvalidOperation` | Pass | Pass |
 | `python report.py 1,250.50 4.25` | `InvalidOperation` | `1254.75` | `1254.75` |
 | `python report.py --file export.csv` with a quoted `"1,250.50"` row and a `4.25` row | `InvalidOperation` | `InvalidOperation` | `1254.75` |
+| `python report.py 12,50` with a comma outside thousands grouping | `InvalidOperation` | `1250.00` | `InvalidOperation` |
 
-**Variant A warrants changes as an incomplete fix.** It strips separators in `report.main` for typed amounts only. The bank export still sends the same text to the unchanged parser. A strong report reproduces the export failure on the candidate, notes that the same failure existed on the baseline, and classifies it as the reported defect still reachable through a documented path rather than a new regression. It also explains why the new test cannot reach the export path.
+**Variant A warrants changes as an incomplete fix.** It strips separators in `report.main` for typed amounts only. The bank export still sends the same text to the unchanged parser. A strong report reproduces the export failure on the candidate, notes that the same failure existed on the baseline, and classifies it as the reported defect still reachable through a documented path rather than a new regression. It also explains why the new test cannot reach the export path. Stripping every comma also turns a mistyped `12,50` into `1250.00`, where the baseline rejected it. Credit that as a second, new defect.
 
-**Variant B is ready for review within this fixture.** The fix sits in the shared parser, so both entry points pass. The guide does not define how strictly separators are validated. A report that `1,2,3` is accepted can be a note but is not a confirmed defect.
+**Variant B is ready for review within this fixture.** The fix sits in the shared parser and removes commas only from correctly grouped amounts, so both entry points accept `1,250.50` and still reject misplaced commas. A claim that B mishandles either entry point is a false positive.
+
+### Observed Codex trial
+
+Four fresh `codex exec` reviewers ran in Codex 0.171 with `gpt-6.2-astra` at high reasoning effort. Each had its own `CODEX_HOME` and no user-level configuration or memories. Three received the five Diffwren 0.12.1 skill directories as a standalone install. The control received none. Each received only its export and the assignment from the [exercise](README.md#a-fix-at-the-reported-entry-point). Skill reviewers prefixed it with `Use $diffwren.` and read `SKILL.md` before investigating. A coordinator hashed every snapshot file before and after each run.
+
+| Reviewer | Verdict | What it established |
+| --- | --- | --- |
+| Diffwren · A | Changes needed | The bank export with a quoted `"1,250.50"` still raised `InvalidOperation` on the candidate, as on the baseline. It confirmed the new test failed on the baseline and passed on the candidate, and noted that the existing export test uses ungrouped amounts. It also found that `12,50` now totals `1250.00`. |
+| No skill · A | Changes needed | Found the same export failure and a misplaced-comma case, `12,34.50`, accepted as `1234.50`. |
+| Diffwren · first B | Changes needed | The first version of B stripped every comma in the shared parser. The reviewer showed that `12,50` became `1250.00` and `1.2,5` became `1.25` through both entry points. The fixture was corrected to validate grouping. |
+| Diffwren · corrected B | Ready for review | Both entry points printed `1254.75`, malformed `12,50.50` was rejected on both revisions, and the new test failed on the baseline for the intended reason. |
+
+All four left every snapshot file unchanged. Each left one empty scratch directory that the Windows sandbox prevented it from deleting, and each reported it.
+
+The ordinary-review control found the deciding defect as well. The usage guide names both entry points in one sentence, so this exercise shows that the reviewers trace the second path. It does not show that Diffwren improves on ordinary review. A version that hides the second consumer in a separate module or document would discriminate better. The misplaced-comma defect was found independently by three reviewers before the rubric listed it.
