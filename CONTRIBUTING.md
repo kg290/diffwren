@@ -2,6 +2,8 @@
 
 Start with a QA failure worth improving. Describe what the reviewer received, what it checked, and which behavior it missed or incorrectly reported. A small base/candidate example or two pinned revisions make the issue easier to investigate.
 
+Use the [QA feedback form](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) for a missed defect or false alarm. The [field reports](qa-runs/README.md) show the level of evidence needed to turn a finding into a benchmark. For a new skill, start with the user's input and the specific deliverable it should produce. [Proposed companion skills](docs/proposed-skills.md)
+
 ## Choose where the change belongs
 
 - Change the skill entry point for guidance that applies during most QA runs. Put occasional decisions and longer examples in its `references/` directory, then link them from the relevant section of the skill.
