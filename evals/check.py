@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 
 from cue_export import prepare_cues
+from follow_up import git_env, prepare_recheck, prepare_staged
 from local_change import prepare as prepare_local
 from prepare import prepare, prepare_pre_pr
 
@@ -23,6 +24,48 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DiffwrenChecks(unittest.TestCase):
+    def test_follow_up_recheck_closes_one_finding(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "checkout"
+            repo.mkdir()
+            previous = prepare_recheck(repo)
+            git = lambda *args: subprocess.check_output(["git", *args], cwd=repo, env=git_env(), text=True)
+            self.assertEqual(git("status", "--porcelain"), "")
+            self.assertEqual(git("branch", "--show-current").strip(), "title-order")
+            self.assertEqual(git("diff", "--name-only", previous, "title-order").split(), ["order.py"])
+            self.assertEqual(git("diff", "--name-only", "stable", "title-order").split(), ["agenda.py", "order.py"])
+            for revision, kept in (("stable", True), (previous, False), ("title-order", True)):
+                with self.subTest(revision=revision), tempfile.TemporaryDirectory() as snapshot:
+                    folder = Path(snapshot)
+                    archive = subprocess.check_output(["git", "archive", "--format=zip", revision], cwd=repo, env=git_env())
+                    with zipfile.ZipFile(io.BytesIO(archive)) as files:
+                        files.extractall(folder)
+                    check_fixture_suite(folder)
+                    expected = ["7:Demo", "9:demo"] if kept else ["9:demo"]
+                    self.assertEqual(run(folder, "agenda.py", "7:Demo", "9:demo"), expected)
+                    if revision == "stable":
+                        self.assertEqual(run(folder, "agenda.py", "4:Talk:Q&A"), ["4:Talk:Q&A"])
+                    else:
+                        with self.assertRaises(subprocess.CalledProcessError) as failure:
+                            run(folder, "agenda.py", "4:Talk:Q&A")
+                        self.assertIn("ValueError: too many values to unpack", failure.exception.stderr)
+
+    def test_follow_up_staged_snapshot_differs_from_working_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "checkout"
+            repo.mkdir()
+            prepare_staged(repo)
+            git = lambda *args: subprocess.check_output(["git", *args], cwd=repo, env=git_env(), text=True)
+            self.assertEqual(git("status", "--porcelain").splitlines(), ["MM order.py"])
+            staged = Path(temp) / "staged"
+            git("checkout-index", "--all", f"--prefix={staged.as_posix()}/")
+            check_fixture_suite(staged)
+            self.assertEqual(run(staged, "agenda.py", "1:Demo", "2:Demo"), ["2:Demo"])
+            # The unstaged working file and the committed baseline both keep the repeated title.
+            self.assertEqual(run(repo, "agenda.py", "1:Demo", "2:Demo"), ["1:Demo", "2:Demo"])
+            self.assertEqual(git("show", "HEAD:order.py"), (ROOT / "evals/agenda/base/order.py").read_text().replace("\r\n", "\n"))
+            self.assertEqual(git("status", "--porcelain").splitlines(), ["MM order.py"])
+
     def test_local_change_keeps_saved_jobs_only_on_control(self):
         for variant in ("a", "b"):
             with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temp:

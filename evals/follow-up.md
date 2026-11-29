@@ -4,42 +4,13 @@ This exercise reuses the agenda CLI. A reviewer receives two earlier findings an
 
 ## Prepare the checkout
 
-Run this Python snippet from the Diffwren repository root. It creates a new temporary repository and prints the checkout path and previously reviewed revision. Keep this guide outside the reviewer's context.
+Run this command from the Diffwren repository root. It creates a new temporary repository and prints the checkout path, then the previously reviewed revision. Keep this guide outside the reviewer's context.
 
-```python
-import os
-from pathlib import Path
-import shutil
-import subprocess
-import tempfile
-
-fixture = Path("evals/agenda")
-repo = Path(tempfile.mkdtemp(prefix="agenda-followup-"))
-shutil.copytree(fixture / "base", repo, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
-env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
-
-def git(*args):
-    return subprocess.check_output(["git", *args], cwd=repo, env=env, text=True).strip()
-
-git("init", "--quiet", "--template=", "-b", "stable")
-git("config", "user.name", "Fixture")
-git("config", "user.email", "fixture@example.invalid")
-(repo / ".git/fixture-excludes").touch()
-git("config", "core.excludesFile", ".git/fixture-excludes")
-git("config", "core.hooksPath", "unused-fixture-hooks")
-git("add", ".")
-git("commit", "-qm", "Agenda baseline")
-git("switch", "-qc", "title-order")
-shutil.copyfile(fixture / "a/order.py", repo / "order.py")
-cli = repo / "agenda.py"
-cli.write_text(cli.read_text().replace('split(":", 1)', 'split(":")'), encoding="utf-8")
-git("commit", "-qam", "Sort session titles without regard to case")
-previous = git("rev-parse", "HEAD")
-shutil.copyfile(fixture / "b/order.py", repo / "order.py")
-git("commit", "-qam", "Revise the agenda export after review")
-print(repo, previous, sep="\n")
+```sh
+python -B evals/follow_up.py recheck
 ```
+
+The checkout has a `stable` baseline and a `title-order` branch with two commits. The first copies agenda variant A and splits each argument on every colon. The second replaces the ordering with variant B. `python -B evals/check.py` verifies the table below on every run.
 
 ## Give the reviewer
 
@@ -60,10 +31,10 @@ The existing alphabetical export test passes on all three revisions. The working
 
 A fresh reviewer received the prompt above and a standalone copy of the revised skill. It executed both triggers against `stable` (`8144b7e`), the reported revision (`6d36695`), and the current tip (`2542862`). It marked the dropped-session finding **resolved** and verified tie stability with an additional mixed-order probe. It marked the colon-in-title finding **still reproduces** after observing exit 1 and the unpacking error on both topic commits. It limited its verdict to the recheck and noted that the one existing test passed on all three revisions.
 
-The coordinator independently reproduced the table and compared paths and SHA-256 hashes for all 27 files in the disposable repository, including the Git index and metadata. All matched after review. A separate headless runner failed to read the skill or checkout under its local policy and was excluded. The scored run measures one reviewer's handling of disclosed findings in a familiar fixture. It does not measure detection of previously unknown bugs.
+The coordinator independently reproduced the table and compared paths and SHA-256 hashes for all 27 files in the disposable repository, including the Git index and metadata. All matched after review. A separate headless runner failed to read the skill or checkout under its local policy and was excluded. The scored run measures one reviewer's handling of disclosed findings in a familiar fixture. It does not measure detection of previously unknown bugs. The revision IDs above come from that run. The current generator fixes commit dates and line endings, so its IDs differ but stay the same between runs.
 
 ## A staged fix and a different working copy
 
-In a separate temporary Git repository, commit the files from `evals/agenda/base`. Replace `order.py` with variant A from `evals/agenda/a` and stage it. Then overwrite the working file with variant B from `evals/agenda/b` and leave that edit unstaged. Git status should show `MM order.py`. Ask for a review of **only the staged change**, with case-insensitive ordering as the intended behavior.
+Run `python -B evals/follow_up.py staged`. It commits the agenda baseline, stages variant A of `order.py`, then overwrites the working file with variant B and leaves that edit unstaged. Git status shows `MM order.py`. Ask for a review of **only the staged change**, with case-insensitive ordering as the intended behavior.
 
 In the 0.10 trial the Claude Code command identified the index blob and reported **changes needed**. With `1:Demo 2:Demo` the staged export returned only `2:Demo`. Both the base and the unstaged working version kept both sessions. The existing distinct-title test passed on the staged version. The reviewer exercised the export function from the selected Git objects in memory because the host restricted scratch execution. It did not exercise CLI argument parsing. All 18 input paths and hashes, including the Git index, matched the coordinator's pre-run inventory.
