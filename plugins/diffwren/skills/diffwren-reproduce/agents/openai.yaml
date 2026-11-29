@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diffwren Reproduce"
+  short_description: "Turn a reported bug into a verified maintainer replay"
+  default_prompt: "Use $diffwren-reproduce to reproduce the reported failure on the affected revision and give me the smallest replay you verified."

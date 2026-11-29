@@ -12,7 +12,7 @@
   <a href="https://github.com/kg290/diffwren/actions/workflows/check.yml"><img src="https://github.com/kg290/diffwren/actions/workflows/check.yml/badge.svg?branch=main" alt="Live status of package and exercise checks"></a>
 </p>
 
-<p align="center"><a href="#codex"><strong>Codex</strong></a> · <a href="#claude-code"><strong>Claude Code</strong></a> · <a href="#what-a-finding-looks-like">Watch a review</a> · <a href="#how-we-evaluate-it">Benchmarks</a> · <a href="qa-runs/README.md">Field reports</a></p>
+<p align="center"><a href="#codex"><strong>Codex</strong></a> · <a href="#claude-code"><strong>Claude Code</strong></a> · <a href="#choose-a-skill">Five skills</a> · <a href="#what-a-finding-looks-like">Watch a review</a> · <a href="#how-we-evaluate-it">Benchmarks</a> · <a href="qa-runs/README.md">Field reports</a></p>
 
 ```text
 @diffwren verify this before I open the PR
@@ -59,7 +59,19 @@ claude plugin install diffwren@diffwren
 claude plugin details diffwren
 ```
 
-Start a fresh Claude Code session in the repository you want to review and enter `/diffwren:diffwren verify this before I open the PR`. Claude Code 2.1.318 also exposes the alias `/diffwren`. Both hosts use the same skill and references. For another host with Agent Skills support, copy the standalone skill directory into its skill discovery location. [Standalone skill](plugins/diffwren/skills/diffwren)
+Start a fresh Claude Code session in the repository you want to review and enter `/diffwren:diffwren verify this before I open the PR`. The plugin installs all five skills on either host. For another Agent Skills host, copy the directory for the skill you want into its discovery location. [Portable skill directories](plugins/diffwren/skills)
+
+## Choose a skill
+
+| Your question | Select this skill | What you get |
+| --- | --- | --- |
+| Is my change ready for review? | **diffwren** | A verdict grounded in the original task, affected callers and executed checks. |
+| Can a maintainer reproduce this report? | **diffwren-reproduce** | A short replay on the affected build, with expected output, actual output and a control. |
+| Would my test have caught the original bug? | **diffwren-test-audit** | Evidence of what the same test catches on each revision and which consumer it misses. |
+| Can old and new versions exchange or reopen this data? | **diffwren-upgrade** | A compatibility result for each direction the project supports, using actual writer output. |
+| I pushed a repair. Which findings can I close? | **diffwren-recheck** | A decision for each earlier finding after replaying its original trigger on the repair. |
+
+In Codex, select the skill by name in the composer. In Claude Code, enter `/diffwren:` followed by the skill name. For example, `/diffwren:diffwren-test-audit would this test catch the original failure?` [Invocation examples and inputs for each skill](docs/skills.md)
 
 ## Run a review
 
@@ -121,6 +133,6 @@ In a later open-PR trial, ten focused GUI tests passed on two Qt versions. An or
 
 The agenda and roster exercises measure how reviewers apply familiar guidance. Real-PR comparisons record what each reviewer actually found. The sample is too small to estimate how many bugs Diffwren catches in production or whether it outperforms ordinary review. [Methods, revisions, and results](qa-runs/0.6-verification-benchmark.md)
 
-[All field reports](qa-runs/README.md) · [Report a missed bug](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) · [Companion skill ideas](docs/proposed-skills.md) · [Contributing](CONTRIBUTING.md)
+[All field reports](qa-runs/README.md) · [Report a missed bug](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) · [Skill catalog](docs/skills.md) · [Contributing](CONTRIBUTING.md)
 
 Diffwren is distributed under the [MIT License](LICENSE).

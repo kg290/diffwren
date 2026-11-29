@@ -1,8 +1,8 @@
 {
   "name": "diffwren",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "license": "MIT",
   "icon": "./assets/icon.png",
-  "description": "Independent, read-only QA for existing changes. Reuse development context, trace affected workflows and report reproducible bugs before review.",
+  "description": "Independent, read-only QA before review. Verify a change, reproduce a bug, audit a regression test, check an upgrade or recheck findings.",
   "author": { "name": "kg290" }
 }

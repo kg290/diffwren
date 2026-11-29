@@ -86,7 +86,7 @@ class DiffwrenChecks(unittest.TestCase):
         self.assertTrue(plugin.is_relative_to(ROOT))
         manifest = json.loads((plugin / ".codex-plugin/plugin.json").read_text())
         self.assertEqual(manifest["name"], "diffwren")
-        skill = (plugin / manifest["skills"] / "diffwren").resolve()
+        skills = (plugin / manifest["skills"]).resolve()
         claude_catalog = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
         claude_sources = [e["source"] for e in claude_catalog["plugins"] if e["name"] == manifest["name"]]
         self.assertEqual([(ROOT / s).resolve() for s in claude_sources], [plugin])
@@ -96,21 +96,27 @@ class DiffwrenChecks(unittest.TestCase):
         logo = plugin / manifest["interface"]["logo"]
         self.assertTrue(logo.is_file())
         self.assertEqual(logo, plugin / claude_manifest["icon"])
-        self.assertEqual((skill / "LICENSE").read_text(), (ROOT / "LICENSE").read_text())
-        self.assertEqual(skill, (plugin / "skills/diffwren").resolve())
-        self.assertTrue(skill.is_relative_to(plugin))
-        self.assertTrue((skill / "agents/openai.yaml").is_file())
-        entrypoint = (skill / "SKILL.md").read_text(encoding="utf-8")
-        self.assertRegex(entrypoint, r"(?m)^name: diffwren$")
-        # Check relative file links as they will resolve inside the installed package.
-        for page in skill.rglob("*.md"):
-            for target in re.findall(r"\]\(([^)\s]+)\)", page.read_text(encoding="utf-8")):
-                path = target.partition("#")[0]
-                if path and not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", path):
-                    with self.subTest(page=page.name, link=target):
-                        resolved = (page.parent / path).resolve()
-                        self.assertTrue(resolved.is_relative_to(skill))
-                        self.assertTrue(resolved.exists())
+        self.assertEqual(skills, (plugin / "skills").resolve())
+        self.assertTrue(skills.is_relative_to(plugin))
+        expected = {"diffwren", "diffwren-recheck", "diffwren-reproduce", "diffwren-test-audit", "diffwren-upgrade"}
+        self.assertEqual({entry.parent.name for entry in skills.glob("*/SKILL.md")}, expected)
+        for name in sorted(expected):
+            with self.subTest(skill=name):
+                skill = skills / name
+                self.assertEqual((skill / "LICENSE").read_text(), (ROOT / "LICENSE").read_text())
+                entrypoint = (skill / "SKILL.md").read_text(encoding="utf-8")
+                self.assertRegex(entrypoint, rf"(?m)^name: {re.escape(name)}$")
+                metadata = (skill / "agents/openai.yaml").read_text(encoding="utf-8")
+                self.assertRegex(metadata, rf"(?m)^\s*default_prompt: .*\${re.escape(name)}(?![\w-])")
+                # A standalone install receives only this skill directory.
+                for page in skill.rglob("*.md"):
+                    for target in re.findall(r"\]\(([^)\s]+)\)", page.read_text(encoding="utf-8")):
+                        path = target.partition("#")[0]
+                        if path and not re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", path):
+                            with self.subTest(page=page.name, link=target):
+                                resolved = (page.parent / path).resolve()
+                                self.assertTrue(resolved.is_relative_to(skill))
+                                self.assertTrue(resolved.exists())
 
     def test_agenda_revisions(self):
         for variant in ("a", "b"):
