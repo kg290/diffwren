@@ -1,15 +1,21 @@
 ---
 name: diffwren
-description: Independently verify an existing code change before review, investigate regressions through its callers, or prepare a compact development-to-QA handoff. Use for verification and bug discovery, including when existing tests already pass.
+description: Review a finished open-source change before the contributor sends it upstream. Use for a read-only pre-PR check of repository requirements, omissions and regressions through real callers, even when existing tests pass. Also supports hosted PR verification and development-to-QA handoffs.
 ---
 
 # Diffwren
 
-Determine whether the change works in the surrounding project and what else it could break. Deliver reproducible findings. Preserve the implementation, repository state, existing tests and fixtures. Send defects back to the implementer for repair.
+Help the contributor decide whether their change is ready for upstream review. Identify what this repository expects for this patch and verify what affected callers actually do. Keep the review read-only. Return the findings to the contributor and preserve their checkout, tests, fixtures and hosted PR state.
 
 ## Identify the change and protect the source
 
 Recover the request, exact candidate and comparison base from the available issue, session and project. For a dirty checkout, include the staged, unstaged and relevant untracked inputs. Record the starting state with read-only operations. Before activating an indexer, language server, test runner or build tool, find out where it writes. Point it at a disposable snapshot and private caches if it can write or its behavior is unknown. If it cannot be redirected, use a read-only alternative. Verify that imports, executable paths and shared data point to the intended snapshot.
+
+## Find what upstream expects for this patch
+
+Follow the contribution guide and any instructions scoped to the changed files. Look for decisions in the issue, PR template or relevant CI configuration when they bear on this change. For each applicable requirement, compare the source of the rule with the candidate diff and the checks actually run. For example, if the guide requires a release note for user-visible changes, establish which behavior users will see and check the candidate's release notes.
+
+Recent comparable changes can show a convention. Cite the example and label it as a convention. A pattern alone cannot make an omission blocking. Use the repository's own criteria to decide which tests, docs or other contributions are due. If the evidence cannot establish whether a rule applies, say what would settle it.
 
 ## Reuse development context
 
@@ -33,7 +39,7 @@ Run the smallest relevant project check and the probes necessary to settle mater
 
 ## Report the decision
 
-Lead with **ready for review**, **changes needed** or **inconclusive**, the revision and the behavioral evidence. Name the workflows examined and the existing behavior at risk. When assessing a hosted PR for submission, also resolve the live target independently in the base repository, check conflicts and linked issue resolution, and investigate a possible superseding change for remaining unique behavior or tests. Report submission constraints separately. An unavailable host limits that integration assessment; continue behavioral QA. Local changes and behavior-only requests need no submission check.
+Lead with **ready for review**, **changes needed** or **inconclusive**, the revision and the evidence that decides it. For a missing upstream requirement, link or cite the applicable instruction and the candidate file, diff or check that shows the gap. State what the contributor needs to supply. Name the workflows examined and the existing behavior at risk. When assessing a hosted PR for submission, also resolve the live target independently in the base repository, check conflicts and linked issue resolution, and investigate a possible superseding change for remaining unique behavior or tests. Report submission constraints separately. An unavailable host limits that integration assessment. Continue behavioral QA. A local pre-PR or behavior-only review can proceed without a hosted submission check.
 
 For each confirmed defect give the affected caller, trigger, expected and observed results, impact, evidence and baseline attribution. Keep plausible but unverified risks separate. Distinguish prior test claims from your own execution. Report which material requirements passed, failed or remain unverified, and what evidence would resolve significant gaps.
 

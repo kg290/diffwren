@@ -1,24 +1,37 @@
 # ![Diffwren](docs/assets/diffwren-cover.jpg)
 
-**Independent QA for AI-generated code.** Give Diffwren a change and it follows that change into the workflows that use it. It compares the candidate with the baseline, runs probes in disposable copies, and returns a report a developer can reproduce.
+## What did I miss before I open this PR?
 
-[Install](#install) · [Run a review](#run-a-review) · [Field reports](qa-runs/README.md) · [Companion skill ideas](docs/proposed-skills.md)
+Your patch works on the case you fixed. The tests pass. **Diffwren takes a second look from the maintainer’s side of the review.** It reads the issue and the rules for the part of the repository you changed, follows your diff into the code that uses it, and tries to reproduce anything that could hold up the contribution.
 
-[![Package and QA exercise checks](https://github.com/kg290/diffwren/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/kg290/diffwren/actions/workflows/check.yml)
+```text
+@diffwren verify this before I open the PR
+```
 
-## What it finds
+Run it in the development chat while your branch or working tree is still local. You get a verdict, evidence for each finding, and any important checks that remain open. Your source and existing tests stay in your hands.
 
-In Music Blocks, all **172 Singer tests passed** after a change widened the pitch table. The reviewer followed a number from the table into the playback code and tried `setPitch(97)`, one past the last valid index.
+[Install](#install) · [Run a review](#run-a-review) · [Example finding](#what-a-finding-looks-like) · [Benchmarks](#how-we-evaluate-it)
 
-| Baseline | Candidate | Verdict |
-| --- | --- | --- |
-| Treated 97 as a frequency and resolved it to G2, about 98 Hz. | Displayed C♯8 but used the playback frequency for C8, about 4,186 Hz. | **Changes needed.** The wider table exposed an existing boundary error on a previously working input. |
+[![Package and exercise checks](https://github.com/kg290/diffwren/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/kg290/diffwren/actions/workflows/check.yml)
 
-The report includes the exact handoff, both revisions, the commands and the second defect the reviewer reproduced. [Read the Music Blocks field report](qa-runs/musicblocks-1082.md)
+## What it checks in your repository
+
+| Before you send the patch | Where Diffwren looks |
+| --- | --- |
+| **Did I fix the issue the maintainer agreed to?** | The original report, later clarifications, and the behavior on the base revision. |
+| **Who else relies on what I changed?** | Callers, commands, saved data, and supported configurations that share the changed behavior. |
+| **Would this test have caught the bug?** | The actual assertion and, when practical, the same input on both revisions. |
+| **Did I leave out something this project requires?** | Applicable contribution instructions, package guidance and CI. A required release note should have a rule and a reason it applies to this patch. A neighboring PR that happened to include one is a clue. |
+
+## What a finding looks like
+
+> **Changes needed — case-insensitive sorting drops a session.** The export guide promises one row per session and allows repeated titles. With `7:Demo 9:demo`, the baseline exports both IDs. The candidate exports only `9:demo`. The existing alphabetical-order test passes because its titles are distinct.
+
+This example comes from the small agenda project shipped with Diffwren. The same probe clears the candidate that preserves both rows. You can run it locally. [Exercise](evals/README.md) · [Expected outputs](evals/rubric.md)
 
 ## Install
 
-From a Codex CLI with plugin support, clone the repository and register its local marketplace. Keep the checkout available as the marketplace source.
+From a Codex CLI with plugin support, register this checkout as a local marketplace. Keep the checkout available as its source.
 
 ```sh
 git clone https://github.com/kg290/diffwren.git
@@ -28,35 +41,31 @@ codex plugin add diffwren@validation
 codex plugin list --marketplace validation --json
 ```
 
-The listing should show `diffwren` installed and enabled. On another host with Agent Skills support, copy the [standalone skill directory](plugins/diffwren/skills/diffwren) into its skill discovery location.
+The listing should show `diffwren` installed and enabled. For another host with Agent Skills support, copy the [standalone skill directory](plugins/diffwren/skills/diffwren) into its skill discovery location.
 
 ## Run a review
 
-In Codex, type **`@diffwren`**, select **Diffwren**, then add your request. You can also type **`/diffwren`** and select the skill. If a chat was open during installation, open a fresh chat to see the updated picker.
+Type **`@diffwren`** in the Codex composer, select **Diffwren**, then add your request. You can also type **`/diffwren`** and select the skill. If you installed it while a chat was open, try the picker in a fresh chat.
 
-| Starting point | What to ask |
+| Where you are | What to ask |
 | --- | --- |
-| You just finished a change in a development chat | `@diffwren verify this before review` |
-| You have a PR and a fresh chat | `@diffwren verify <PR URL>. Show what you recovered and what you ran.` |
-| Another session will do the QA | `Prepare a Diffwren handoff for this change.` |
+| My local change is ready | `@diffwren verify this before I open the PR` |
+| I’m returning to a draft PR | `@diffwren verify <PR URL> against the issue and the current target branch` |
+| I want a fresh reviewer to pick up my work | `Prepare a Diffwren handoff for this change` |
 
-The development chat can supply details that exist only there, such as the path to a working fixture. Diffwren passes a compact packet to a fresh reviewer when the host supports authorized delegation. Otherwise it verifies in the current chat. For disconnected sessions, transfer the packet to a reviewer with access to the same inputs. [See what crossed a real handoff](evals/rubric.md#observed-development-handoff)
+A development chat can pass along a working command, a fixture location or a maintainer’s clarification. The reviewer gets a compact handoff and checks the claims independently. Direct transfer uses authorized delegation where the host supports it. For disconnected sessions, give the packet to a reviewer with access to the same inputs. [Handoff example](evals/rubric.md#observed-development-handoff)
 
-## How the reviewer works
+The reviewer reports **ready for review**, **changes needed** or **inconclusive**. It distinguishes a reproduced defect, an applicable submission requirement and an untested risk. It uses disposable copies for probes. For enforced isolation, use the host’s read-only mount or sandbox for the source and a separate writable location for tests. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
 
-1. **Recover the contract.** Pin the change, recover the original request, and distinguish observed facts from the implementer's assumptions.
-2. **Follow a real consumer.** Trace the affected value into a caller, a saved record, a running application or a separately deployed reader. Choose an input that could pass the existing tests and still break that workflow.
-3. **Compare the outcomes.** Exercise the candidate and baseline under equivalent conditions. Report **changes needed**, **ready for review** or **inconclusive**, with the observed behavior, reproduction steps and material gaps.
+## How we evaluate it
 
-The skill directs the agent to preserve source, tests and fixtures. For enforced isolation, use the host's read-only mount or sandbox for the implementation and a separate writable location for probes. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
+**Does it catch a real omission? Does it also clear a good patch?** The exercises include a broken candidate, a compatible candidate, and a release decision that depends on an unavailable consumer. In the [pre-PR exercise](evals/pre-pr.md), two repositories get the same correct patch. Only one requires the contributor to add a release note.
 
-## How well does it work?
+The 0.6 study recorded **eight reviews across four public PRs** and **nine controlled reviews**. Ordinary review and both Diffwren versions reached the expected decisions on all three controlled assignments. Those runs demonstrate what was verified. They do not establish a general detection-rate advantage. [Method, results and limits](qa-runs/0.6-verification-benchmark.md)
 
-The 0.6 benchmark recorded **eight reviews across four real PRs** and **nine controlled reviews**. Diffwren and ordinary review both found a Buildbot setting that put rebuild links under the wrong change heading. In the controlled comparisons, ordinary review and both Diffwren versions caught the mixed-version failure, cleared the compatible candidate and withheld approval for a missing vendor receiver. The study established those outcomes for the tested cases. An advantage in overall bug detection remains unproven. [Read the benchmark](qa-runs/0.6-verification-benchmark.md)
-
-| Explore the project | Start here |
+| Explore | Start here |
 | --- | --- |
-| Run the verifier or take it to another agent | [Portable skill](plugins/diffwren/skills/diffwren/SKILL.md) · [Handoff guide](plugins/diffwren/skills/diffwren/references/handoff.md) |
-| Repeat a blind comparison | [Evaluation fixtures and instructions](evals/README.md) · [Grading rubric](evals/rubric.md) |
-| Read the evidence behind a release | [Field report index](qa-runs/README.md) |
-| Report a miss or suggest a companion skill | [QA feedback](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) · [Skill proposals](docs/proposed-skills.md) · [Contributing](CONTRIBUTING.md) |
+| See which skill is installed and which companion ideas are proposed | [Skill guide](docs/proposed-skills.md) |
+| Examine Diffwren’s independent observations on pinned revisions | [Field reports](qa-runs/README.md) |
+| Repeat a blind comparison | [Evaluation instructions](evals/README.md) · [Grading rubric](evals/rubric.md) |
+| Report something the reviewer missed | [QA feedback](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) · [Contributing](CONTRIBUTING.md) |

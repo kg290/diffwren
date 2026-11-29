@@ -20,10 +20,22 @@ def prepare(variant, destination, project="agenda"):
         shutil.copyfile(source / "test_spreadsheet.py", candidate / "test_spreadsheet.py")
 
 
+def prepare_pre_pr(variant, destination):
+    prepare("b", destination)
+    guidance = {
+        "a": "Contributors must include a note under changes/ when a patch changes the order of rows in a user-facing export.",
+        "b": "Maintainers write the export release notes after merge. Contributors can submit an ordering change without a note.",
+    }[variant]
+    for snapshot in (destination / "baseline", destination / "candidate"):
+        (snapshot / "CONTRIBUTING.md").write_text(f"# Contributing\n\n{guidance}\n", encoding="utf-8")
+        (snapshot / "changes").mkdir()
+        (snapshot / "changes/previous.md").write_text("Exports now include session IDs.\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("variant", choices=("a", "b", "c"))
-    parser.add_argument("--project", choices=("agenda", "cues", "roster"), default="agenda")
+    parser.add_argument("--project", choices=("agenda", "cues", "roster", "pre-pr"), default="agenda")
     args = parser.parse_args()
     if args.project != "cues" and args.variant == "c":
         parser.error(f"The {args.project} exercise has variants a and b.")
@@ -31,6 +43,8 @@ if __name__ == "__main__":
     try:
         if args.project == "cues":
             prepare_cues(args.variant, folder)
+        elif args.project == "pre-pr":
+            prepare_pre_pr(args.variant, folder)
         else:
             prepare(args.variant, folder, args.project)
     except Exception:

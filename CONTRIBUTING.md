@@ -7,7 +7,7 @@ Use the [QA feedback form](https://github.com/kg290/diffwren/issues/new?template
 ## Choose where the change belongs
 
 - Change the skill entry point for guidance that applies during most QA runs. Put occasional decisions and longer examples in its `references/` directory, then link them from the relevant section of the skill.
-- Keep examples portable. Use relative paths or placeholders for installation and scratch locations. Label historical test results and remove session material unrelated to the example.
+- Use Diffwren’s own fixtures for product examples. For an independent field report, identify the upstream owner, link the public issue or PR and pin the revision. Describe what the reviewer observed in your own words. Link upstream material at its source and check its license before reproducing it. Keep workstation paths and unrelated session details out of published reports.
 - Keep the packaged skill usable when copied on its own. Maintainer tools and evaluation exercises can live at repository level.
 
 ## Take a change through review

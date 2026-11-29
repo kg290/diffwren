@@ -7,6 +7,7 @@ Use a handoff when another agent or session will verify the change. The developm
 | Field | Useful content |
 | --- | --- |
 | Task | The request in the user's words and a link to its source. Include an acceptance example when the requester supplied one. |
+| Upstream expectations | Point to any applicable contribution rule or maintainer decision already identified, including its scope. Label any observed convention as such. |
 | Target | Repository, base, candidate, and whether the target includes local changes. For a PR, include the reviewed head, merge base and observed target-branch tip. Include issue or merge status with its source and time when it affects submission. |
 | Operations | Working directory, relevant runtime, test entry point, required local fixtures and how to obtain an isolated copy. Supply a command's working directory if it changes the meaning. |
 | Evidence | Say who observed the result, on which revision and where the reviewer can inspect it. A developer's summary of a passing suite remains a reported result until independently verified. |
@@ -15,13 +16,13 @@ Use a handoff when another agent or session will verify the change. The developm
 
 ### Example packet
 
-> **Task** — Searching the catalog by title should ignore letter case. Existing exports must preserve row order and repeated titles. The search request comes from the issue. The export contract is documented in the CLI guide.
+> **Task** — Sort agenda titles without regard to case. The change request supplies the new ordering rule. The project README describes the existing export contract.
 >
-> **Target and entry points** — Review the supplied base and candidate snapshots. The command-line count and export operations both use the title matcher. Start at the CLI entry point.
+> **Target and entry points** — Review the supplied base and candidate snapshots. Start at `agenda.py`, which prints the sessions returned by `order_sessions`.
 >
-> **Reported verification** — The implementer reports that the candidate passed the catalog tests. Use the repository's test command from the catalog package directory. No output log accompanies the claim.
+> **Reported verification** — The implementer reports that `python -m unittest` passed from the candidate root. No output log accompanies the claim.
 >
-> **Unknown** — The examples in the issue cover English titles. The issue does not specify locale-dependent matching.
+> **Unknown** — The request does not specify a locale-specific ordering rule.
 
 Keep the example’s structure only where it helps. For a dirty checkout, name the staged, unstaged and untracked inputs that matter and confirm the receiving environment can access them. Comparing a clean archive of HEAD with a patch that exists only on the developer's machine would verify the wrong software.
 

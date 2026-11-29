@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from cue_export import prepare_cues
-from prepare import prepare
+from prepare import prepare, prepare_pre_pr
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +77,25 @@ class DiffwrenChecks(unittest.TestCase):
                 if variant == "b":
                     entries = ["9:demo", "7:Demo"]
                     self.assertEqual(run(folder / "candidate", "agenda.py", *entries), entries)
+
+    def test_pre_pr_pair_differs_only_in_contributor_guidance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            versions = []
+            for variant in ("a", "b"):
+                folder = Path(temp) / variant
+                prepare_pre_pr(variant, folder)
+                versions.append({
+                    p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()
+                })
+                candidate = folder / "candidate"
+                self.assertEqual(run(candidate, "agenda.py", "1:z", "2:A", "3:a"), ["2:A", "3:a", "1:z"])
+                self.assertEqual(sorted(p.name for p in (candidate / "changes").iterdir()), ["previous.md"])
+            required, optional = versions
+            self.assertEqual(required.keys(), optional.keys())
+            differences = {p for p in required if required[p] != optional[p]}
+            self.assertEqual(differences, {Path("baseline/CONTRIBUTING.md"), Path("candidate/CONTRIBUTING.md")})
+            self.assertIn(b"Contributors must", required[Path("candidate/CONTRIBUTING.md")])
+            self.assertIn(b"after merge", optional[Path("candidate/CONTRIBUTING.md")])
 
     def test_cross_version_roster_exchange(self):
         for variant in ("a", "b"):

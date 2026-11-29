@@ -1,4 +1,4 @@
 interface:
   display_name: "Diffwren"
-  short_description: "Verify a change and check its callers for regressions"
-  default_prompt: "Use $diffwren to independently verify this change."
+  short_description: "Check your patch against upstream requirements before review"
+  default_prompt: "Use $diffwren before I send this change upstream. Check what this repository expects, verify the affected workflows and show me anything I missed. Keep the checkout read-only."

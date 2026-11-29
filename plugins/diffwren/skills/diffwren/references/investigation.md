@@ -15,9 +15,9 @@ Start with one user-visible expectation. Trace the changed value from its produc
 
 Use the same test input, assertion and runner on both revisions if the test also fits the base. Record the failure point. An import error, absent fixture or skipped browser cannot demonstrate the original defect. When the base lacks the whole interface, get expected behavior from an existing consumer or documented example. If a fixture replaces the component that matters, separate the behavior demonstrated in the fixture from behavior observed in the application.
 
-### Worked reasoning from the Music Blocks trial
+### Choosing an agenda export probe
 
-The task widened a musical frequency table. A successful lookup of A7 demonstrated the requested range change. That check said little about the caller that interprets a number as either an index or a frequency. The default candidate table held 97 entries, making 96 its last valid index. Trying 97 through the caller exposed an inconsistency between the displayed note and the frequency used for playback. The same input had worked as a frequency on the base.
+An agenda contributor changed title ordering to ignore case. The existing test exports `Tutorial` and `Demo`, which sort the same way under either ordering rule. Run `python agenda.py 1:alpha 2:Bravo` in each disposable snapshot. The new behavior should put `alpha` first. Compare the complete exported lines against the CLI contract in the project's README so the check observes what a user receives.
 
 ### Preserve the candidate
 
