@@ -1,12 +1,24 @@
-# Diffwren
+# ![Diffwren](docs/assets/diffwren-cover.jpg)
 
-Diffwren is a portable QA skill and Codex plugin. Give it a change to verify. It recovers the original request and relevant setup, follows changed behavior into its callers, and runs probes against the candidate and baseline. The result is a review decision with reproducible evidence. It uses the agent's existing repository and test tools.
+**Independent QA for AI-generated code.** Give Diffwren a change and it follows that change into the workflows that use it. It compares the candidate with the baseline, runs probes in disposable copies, and returns a report a developer can reproduce.
 
-In the [Music Blocks trial](qa-runs/musicblocks-1082.md), all 172 Singer tests passed. The reviewer then tried the first number outside the widened pitch table. The caller labeled it C♯8 while its playback frequency was C8. The trial includes the handoff the fresh reviewer received, the input that exposed the defect, and the baseline comparison.
+[Install](#install) · [Run a review](#run-a-review) · [Field reports](qa-runs/README.md) · [Companion skill ideas](docs/proposed-skills.md)
+
+[![Package and QA exercise checks](https://github.com/kg290/diffwren/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/kg290/diffwren/actions/workflows/check.yml)
+
+## What it finds
+
+In Music Blocks, all **172 Singer tests passed** after a change widened the pitch table. The reviewer followed a number from the table into the playback code and tried `setPitch(97)`, one past the last valid index.
+
+| Baseline | Candidate | Verdict |
+| --- | --- | --- |
+| Treated 97 as a frequency and resolved it to G2, about 98 Hz. | Displayed C♯8 but used the playback frequency for C8, about 4,186 Hz. | **Changes needed.** The wider table exposed an existing boundary error on a previously working input. |
+
+The report includes the exact handoff, both revisions, the commands and the second defect the reviewer reproduced. [Read the Music Blocks field report](qa-runs/musicblocks-1082.md)
 
 ## Install
 
-Clone this repository and register it with a Codex CLI that supports plugins. Keep the checkout available as the local marketplace source.
+From a Codex CLI with plugin support, clone the repository and register its local marketplace. Keep the checkout available as the marketplace source.
 
 ```sh
 git clone https://github.com/kg290/diffwren.git
@@ -16,31 +28,35 @@ codex plugin add diffwren@validation
 codex plugin list --marketplace validation --json
 ```
 
-For another host with Agent Skills support, copy the [diffwren skill directory](plugins/diffwren/skills/diffwren) into that host's skill discovery location.
+The listing should show `diffwren` installed and enabled. On another host with Agent Skills support, copy the [standalone skill directory](plugins/diffwren/skills/diffwren) into its skill discovery location.
 
-## Use
+## Run a review
 
-In the Codex desktop composer, type `@diffwren` and select **Diffwren**, then add `verify this`. You can also type `/diffwren` and select the skill from the suggestions. If the current chat predates installation, try the picker in a fresh chat. In a development conversation you can also ask in plain language.
+In Codex, type **`@diffwren`**, select **Diffwren**, then add your request. You can also type **`/diffwren`** and select the skill. If a chat was open during installation, open a fresh chat to see the updated picker.
 
-> Use Diffwren to independently verify this change before review.
-
-The skill gathers the original request, exact change under review, known test commands and relevant source pointers. It sends this compact context to a fresh reviewer when the host supports authorized delegation. Otherwise it verifies in the current conversation. To move between disconnected sessions, ask **“Prepare a diffwren handoff for this change”** and give the resulting packet to the reviewer with access to the same candidate.
-
-The report explains whether the requested behavior works, which surrounding workflows the reviewer exercised, and how to reproduce confirmed defects. When submission readiness is in scope, it also covers the current target branch. A local fix can receive a complete behavioral review before a PR exists.
-
-The read-only boundary is an instruction to the agent. For enforced isolation, use the host's read-only mount or sandbox for the implementation and a separate writable scratch directory for probes. The plugin runs when the agent invokes the skill and has access only to context its host makes available.
-
-## Reviewer handbook
-
-| When you need to… | Read |
+| Starting point | What to ask |
 | --- | --- |
-| Start an independent review with the right revisions and prior evidence | [Prepare a handoff](plugins/diffwren/skills/diffwren/references/handoff.md) |
-| Decide which caller to exercise and compare a dirty checkout safely | [Design an investigation](plugins/diffwren/skills/diffwren/references/investigation.md) |
-| Distinguish a regression, an exposed older bug and a blocked check | [Write the report](plugins/diffwren/skills/diffwren/references/reporting.md) |
-| See a real run from handoff through verdict | [Music Blocks PR #1082](qa-runs/musicblocks-1082.md) |
-| See which development context reached a fresh reviewer | [Observed handoff and replay results](evals/rubric.md#observed-development-handoff) |
-| Compare Diffwren with ordinary Codex review on the same open PRs | [Fresh-chat benchmark](qa-runs/fresh-chat-benchmark.md) |
-| See what a green test, an older consumer, or a missing release dependency can establish | [0.6 verification benchmark](qa-runs/0.6-verification-benchmark.md) |
-| See which benchmark misses the revised skill addresses | [0.4 release trial](qa-runs/0.4-release-trial.md) |
-| Try Diffwren on a passing suite with an unknown outcome | [Blind QA exercise](evals/README.md) |
-| Change the plugin or contribute an example | [Contribution guide](CONTRIBUTING.md) |
+| You just finished a change in a development chat | `@diffwren verify this before review` |
+| You have a PR and a fresh chat | `@diffwren verify <PR URL>. Show what you recovered and what you ran.` |
+| Another session will do the QA | `Prepare a Diffwren handoff for this change.` |
+
+The development chat can supply details that exist only there, such as the path to a working fixture. Diffwren passes a compact packet to a fresh reviewer when the host supports authorized delegation. Otherwise it verifies in the current chat. For disconnected sessions, transfer the packet to a reviewer with access to the same inputs. [See what crossed a real handoff](evals/rubric.md#observed-development-handoff)
+
+## How the reviewer works
+
+1. **Recover the contract.** Pin the change, recover the original request, and distinguish observed facts from the implementer's assumptions.
+2. **Follow a real consumer.** Trace the affected value into a caller, a saved record, a running application or a separately deployed reader. Choose an input that could pass the existing tests and still break that workflow.
+3. **Compare the outcomes.** Exercise the candidate and baseline under equivalent conditions. Report **changes needed**, **ready for review** or **inconclusive**, with the observed behavior, reproduction steps and material gaps.
+
+The skill directs the agent to preserve source, tests and fixtures. For enforced isolation, use the host's read-only mount or sandbox for the implementation and a separate writable location for probes. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
+
+## How well does it work?
+
+The 0.6 benchmark recorded **eight reviews across four real PRs** and **nine controlled reviews**. Diffwren and ordinary review both found a Buildbot setting that put rebuild links under the wrong change heading. In the controlled comparisons, ordinary review and both Diffwren versions caught the mixed-version failure, cleared the compatible candidate and withheld approval for a missing vendor receiver. The study established those outcomes for the tested cases. An advantage in overall bug detection remains unproven. [Read the benchmark](qa-runs/0.6-verification-benchmark.md)
+
+| Explore the project | Start here |
+| --- | --- |
+| Run the verifier or take it to another agent | [Portable skill](plugins/diffwren/skills/diffwren/SKILL.md) · [Handoff guide](plugins/diffwren/skills/diffwren/references/handoff.md) |
+| Repeat a blind comparison | [Evaluation fixtures and instructions](evals/README.md) · [Grading rubric](evals/rubric.md) |
+| Read the evidence behind a release | [Field report index](qa-runs/README.md) |
+| Report a miss or suggest a companion skill | [QA feedback](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) · [Skill proposals](docs/proposed-skills.md) · [Contributing](CONTRIBUTING.md) |
