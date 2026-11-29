@@ -2,6 +2,8 @@
 
 For a local change without a remote, try the [working-tree review](local-change.md). It tests whether the reviewer can distinguish a requested behavior change from a regression through another caller. For contributor requirements, the [pre-PR exercise](pre-pr.md) holds the code constant and varies the repository's release-note policy.
 
+For a follow-up review, use the [two-finding branch exercise](follow-up.md). The earlier report and the integration target refer to different commits.
+
 ## A regression in an export
 
 This exercise measures whether a reviewer can confirm the requested behavior, detect a regression in a downstream export, and avoid reporting the same defect on a control. It uses a small Python project with two alternative changes and one existing test suite.

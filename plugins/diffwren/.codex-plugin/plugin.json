@@ -1,6 +1,6 @@
 {
   "name": "diffwren",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Independent, read-only QA for existing changes. Reuse development context, trace affected workflows and report reproducible bugs before review.",
   "skills": "./skills/",
   "interface": {

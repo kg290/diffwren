@@ -1,6 +1,6 @@
 # Preparing a reviewer handoff
 
-Use a handoff when another agent or session will verify the change. The development agent extracts the packet from the available work. Give the reviewer enough information to reach the same candidate, reproduce the setup and find an independent source for the expected behavior.
+Use a handoff when another agent or session will verify the change. Extract it from the available work. Put the task, target, and first usable entry point at the top. Include the setup discoveries that would be expensive to recover, with links to longer logs. Leave empty fields out.
 
 ## A packet a reviewer can act on
 
@@ -14,11 +14,13 @@ Use a handoff when another agent or session will verify the change. The developm
 | Assumptions | Include an interpretation only if it changes what the reviewer needs to verify. Identify who inferred it and what remains to be tested. Leave out speculative diagnoses that would steer a fresh investigation. |
 | Unknowns | State missing inputs or ambiguities that could change the verdict. If a reviewer needs a private fixture in a different environment, identify its purpose and access requirement without putting its contents in the packet. |
 
+For a follow-up, identify the earlier report, the revision it tested, and the proposed repair. Carry over the observed trigger and outcome with their source. “The fix is complete” remains an attributed claim. For an initial review, avoid guessing a defect in advance.
+
 ### Example packet
 
 > **Task** — Resume an interrupted download. The request says a resumed file must match an uninterrupted one.
 >
-> **Target and entry points** — The supplied base and candidate snapshots include the downloader and the command that writes its output. The development session used a local HTTP fixture with range support. Its location and launch command are in the attached test log.
+> **Target and entry points** — Review the supplied `before/` and `after/` snapshots. From either snapshot root, the project command is `python -m downloader`. The attached setup log gives the local HTTP fixture path and its range-support launch command.
 >
 > **Reported verification** — The implementer reports that the candidate’s downloader tests passed. The attached log records fixture setup only.
 >
