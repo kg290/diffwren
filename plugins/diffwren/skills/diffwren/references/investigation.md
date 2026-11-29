@@ -29,6 +29,10 @@ Give a snapshot without revision history a usable identity such as its supplied 
 | One operation affects several pieces of state | The caller that can observe a partially completed operation | Establish the promised failure semantics. Exercise an ordinary rejection or interruption and inspect the state that a subsequent caller actually sees. Some APIs explicitly permit partial success. |
 | Work that once crossed a boundary incrementally now crosses it as a group | The first consumer that must accept the whole group | Check what limits that consumer imposes. Compare the old and new paths with a realistic workload near a relevant limit. Small happy-path tests can pass even when a supported workload no longer fits. |
 | Two supported forms take different paths | A caller that combines them | Verify a mixed input with an independent oracle, then inspect the downstream state after updating or reloading |
+| A bug fix lands in the caller where the symptom was reported | Every supported entry point that reaches the same faulty value or state | Send the original trigger through a second documented path. A guard at the reporting site can leave the shared defect reachable elsewhere. |
+| The patch adds its own parsing, validation, escaping or conversion | The project helper or invariant that existing callers use for the same job | Give both paths an input the shared helper treats specially. Compare what the downstream consumer receives. |
+| A new rejection or error path appears | The caller that receives the error and any state written before it | Send malformed, empty and boundary input through the public entry point. Check the exit status or error type, the message the user sees, and whether earlier valid data survives. |
+| Behavior depends on the platform or environment | File paths, line endings, encodings, locale, time zone, optional dependencies and supported configurations | Run the decisive probe in a supported setting that differs from the developer's. If that setting is unavailable, name it as a limit instead of extrapolating from one environment. |
 
 ### When a passing test is ambiguous
 

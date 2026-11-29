@@ -1,6 +1,6 @@
 {
   "name": "diffwren",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "license": "MIT",
   "icon": "./assets/icon.png",
   "description": "Independent, read-only QA before review. Verify a change, reproduce a bug, audit a regression test, check an upgrade or recheck findings.",
