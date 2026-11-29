@@ -112,7 +112,7 @@ A chat started independently can recover context from the repository, a supplied
 
 The report gives a verdict of **ready for review**, **changes needed**, or **inconclusive**. It records which requirements were verified, the consumers examined, what ran, how to reproduce confirmed findings, and which uncertainties could change the decision.
 
-Diffwren instructs the agent to preserve the implementation and existing tests, run temporary probes in disposable copies, and check the original state afterward. The host controls write permissions. For enforced isolation, use a read-only source mount, writable scratch space, and disposable copies of any data the tests touch. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
+Diffwren only reviews. A report describes each failure and its evidence and leaves the fix to you. Diffwren instructs the agent to preserve the implementation and existing tests, run temporary probes in disposable copies, and check the original state afterward. The host controls write permissions. For enforced isolation, use a read-only source mount, writable scratch space, and disposable copies of any data the tests touch. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
 
 ## How we evaluate it
 

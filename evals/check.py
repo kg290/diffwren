@@ -106,6 +106,8 @@ class DiffwrenChecks(unittest.TestCase):
                 self.assertEqual((skill / "LICENSE").read_text(), (ROOT / "LICENSE").read_text())
                 entrypoint = (skill / "SKILL.md").read_text(encoding="utf-8")
                 self.assertRegex(entrypoint, rf"(?m)^name: {re.escape(name)}$")
+                # Every skill reviews only and hands repairs back to the developer.
+                self.assertRegex(entrypoint, r"Leave fixes\b[^.]*\bto the (developer|contributor)\.")
                 metadata = (skill / "agents/openai.yaml").read_text(encoding="utf-8")
                 self.assertRegex(metadata, rf"(?m)^\s*default_prompt: .*\${re.escape(name)}(?![\w-])")
                 # A standalone install receives only this skill directory.
