@@ -1,6 +1,6 @@
 {
   "name": "diffwren",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Check a finished patch against upstream requirements and verify behavior through the callers that use it.",
   "author": { "name": "kg290" }
 }
