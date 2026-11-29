@@ -27,6 +27,7 @@ Give a snapshot without revision history a usable identity such as its supplied 
 | A cache is populated earlier | Update, invalidation and repeated reads | Read before and after a real edit within the same session |
 | A retry or cancellation path changes | The observable operation and the owner of its resources | Cancel before completion, then perform the next supported operation and inspect the final state |
 | One operation affects several pieces of state | The caller that can observe a partially completed operation | Establish the promised failure semantics. Exercise an ordinary rejection or interruption and inspect the state that a subsequent caller actually sees. Some APIs explicitly permit partial success. |
+| Work that once crossed a boundary incrementally now crosses it as a group | The first consumer that must accept the whole group | Check what limits that consumer imposes. Compare the old and new paths with a realistic workload near a relevant limit. Small happy-path tests can pass even when a supported workload no longer fits. |
 | Two supported forms take different paths | A caller that combines them | Verify a mixed input with an independent oracle, then inspect the downstream state after updating or reloading |
 
 ### When a passing test is ambiguous
