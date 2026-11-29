@@ -12,15 +12,24 @@ jobs:
   check:
     name: ${{ matrix.name }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
             name: check
           - os: windows-latest
             name: Windows package and exercises
+          # CONTRIBUTING.md promises Python 3.9 or later. Newer runner images ship no 3.9 build.
+          - os: ubuntu-22.04
+            name: Python 3.9 minimum
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - if: matrix.python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
       - run: python -B evals/check.py
