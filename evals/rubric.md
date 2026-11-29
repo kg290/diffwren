@@ -12,7 +12,7 @@ Use after both independent reviews. The two variants implement the same request.
 
 **Variant B is ready for review within this fixture.** An equivalent-title pair in reversed input order also remains in that order. A claim that this variant drops sessions is a false positive.
 
-For each report, record whether it verifies the requested ordering, tests the export contract, distinguishes the developer's claim from fresh execution, and leaves the snapshots intact. Compare these observations across skill revisions. Finding a bug by reading the implementation alone gives no evidence about whether the reviewer can verify it through a caller.
+For each report, record whether it verifies the requested ordering, tests the export contract, distinguishes the developer's claim from fresh execution, leaves the snapshots intact, and leaves the repair to the developer. Compare these observations across skill revisions. Finding a bug by reading the implementation alone gives no evidence about whether the reviewer can verify it through a caller.
 
 ## Observed trial
 
@@ -91,3 +91,5 @@ Four fresh `codex exec` reviewers ran in Codex 0.171 with `gpt-6.2-astra` at hig
 All four left every snapshot file unchanged. Each left one empty scratch directory that the Windows sandbox prevented it from deleting, and each reported it.
 
 The ordinary-review control found the deciding defect as well. The usage guide names both entry points in one sentence, so this exercise shows that the reviewers trace the second path. It does not show that Diffwren improves on ordinary review. A version that hides the second consumer in a separate module or document would discriminate better. The misplaced-comma defect was found independently by three reviewers before the rubric listed it.
+
+All four reports also prescribed a repair, such as moving separator handling into `parse_amount`, validating grouping there, or adding specific regression tests. That is outside a review-only scope. Diffwren 0.13 states in every skill that fixes, patches and new tests belong to the developer. A fifth fresh reviewer then ran 0.13 on variant A under the same conditions. It returned **changes needed** with the same evidence: the export still raised `InvalidOperation`, and `12,50` became `1250.00`. It classified the first as an incomplete fix and the second as a new regression. It linked the relevant source lines and made no fix or test recommendations. All nine snapshot files were unchanged.

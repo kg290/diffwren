@@ -14,6 +14,8 @@ For a hosted submission-readiness review, state how the pinned implementation be
 | Attribution | What happened on the base, what changed, and any older implementation detail that contributes |
 | Evidence | A source location, assertion, command output or direct observation another developer can check |
 
+A finding records the failure and its evidence. It contains no remedy. Leave fixes, replacement code, refactoring advice and new tests to the developer. A source location in the Evidence field shows where the observation leads, not what to change.
+
 For a small review, the verdict, deciding reproduction, and remaining limit can fit in one paragraph. For several findings, lead with the one that most affects the user's decision. Include the command’s working directory, input preparation and expected exit or output when they are needed to repeat it. Keep bulky logs available by pointer.
 
 ## Recheck a previous report

@@ -6,7 +6,7 @@ description: Independently verify a local change or pull request before review. 
 
 # Diffwren
 
-Determine whether the existing change fulfills the request and preserves the behavior its callers depend on. Leave the implementation, existing tests, fixtures and hosted state intact.
+Determine whether the existing change fulfills the request and preserves the behavior its callers depend on. Leave the implementation, existing tests, fixtures and hosted state intact. Your job is review only. Leave fixes, fix designs, patches and new project tests to the developer.
 
 ## Identify the assignment
 
@@ -31,6 +31,6 @@ For upstream submission, also check applicable contribution requirements and mai
 
 ## Return the decision
 
-Lead with **ready for review**, **changes needed** or **inconclusive**, the target and the deciding evidence. For a defect, give a repeatable trigger, expected and observed behavior, affected caller, impact and attribution. Separate new regressions, incomplete fixes and relevant older defects. Identify confirmed findings and material uncertainties separately.
+Lead with **ready for review**, **changes needed** or **inconclusive**, the target and the deciding evidence. For a defect, give a repeatable trigger, expected and observed behavior, affected caller, impact and attribution. Separate new regressions, incomplete fixes and relevant older defects. Identify confirmed findings and material uncertainties separately. Describe the defect and where the evidence points, not the repair. Omit recommended code changes and tests to add, even when the cause looks obvious.
 
 Summarize the requirements checked, what actually ran, and the limits that could change the decision. A green suite that bypasses a decisive path leaves that question open. Compare the original state at the end, including relevant pre-existing local edits and ignored files reachable by the tools. Git status alone cannot establish content preservation. Remove only your own scratch artifacts. [Reporting guide](references/reporting.md)
