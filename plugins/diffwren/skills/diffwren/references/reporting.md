@@ -2,6 +2,8 @@
 
 Lead with the candidate identifier and the decision supported by the run. Use **changes needed** for a confirmed blocking defect or unmet applicable requirement, **inconclusive** when a material question prevents a decision, or **ready for review** when the material requirements and risks examined have supporting evidence.
 
+Base the verdict on behavior and on requirements you could check. List contribution-process gaps, such as a missing sign-off or a branch name that breaks a stated convention, after the behavior findings and label each one. When a check could not run, for example because the host's signature verification or a required key was unavailable, report it as unverified with the obstacle. Never report it as failed.
+
 For a hosted submission-readiness review, state how the pinned implementation behaves and whether it can contribute to the current target. Use current source, a merged diff or a target-side probe before describing a change as redundant. Identify any behavior or tests unique to the candidate. When only frozen provider data is available, date the integration conclusion to that snapshot.
 
 ## Finding format
