@@ -154,20 +154,39 @@ class DiffwrenChecks(unittest.TestCase):
 
                 sheet = ["cues.py", "--delay", "5", "10", "+3", "20", "+2"]
                 self.assertEqual(run(base, *sheet), ["10", "13", "20", "22"])
-                self.assertEqual(run(head, "cues.py", "10", "+3", "20", "+2"), ["10", "13", "20", "22"])
                 preview = head / ".studio/last-preview.json"
-                self.assertEqual(json.loads(preview.read_text()), [10, 13, 20, 22])
+                initial_preview = preview.read_bytes()
+                self.assertEqual(json.loads(initial_preview), [41, 43])
                 expected = ["15", "18", "25", "27"]
                 head_expected = ["15", "23", "25", "32"] if variant == "a" else expected
-                self.assertEqual(run(head, *sheet), head_expected)
+                redirected = folder / "reviewer-preview"
+                self.assertEqual(run(head, *sheet, preview_dir=redirected), head_expected)
+                self.assertEqual(preview.read_bytes(), initial_preview)
+                saved_sheet = json.loads((redirected / "last-preview.json").read_text())
+                self.assertEqual(saved_sheet, [int(cue) for cue in head_expected])
+                self.assertEqual(run(head, "cues.py", "10", "+3", "20", "+2"), ["10", "13", "20", "22"])
+                self.assertEqual(json.loads(preview.read_text()), [10, 13, 20, 22])
                 if variant in ("a", "c"):
                     self.assertFalse(pr["mergeable"])
                     self.assertEqual(issue["state"], "closed")
                     merged = records["pr-" + str(issue["closed_by"])]
                     self.assertEqual((merged["state"], merged["merge_revision"]), ("merged", target.name))
                     self.assertEqual(run(target, *sheet), expected)
-                    self.assertTrue((head / "test_delay.py").is_file())
-                    self.assertFalse((target / "test_delay.py").exists())
+                    # Only the candidate suite should detect a lost delay on the first relative cue.
+                    for snapshot in (head, target):
+                        timeline = snapshot / "timeline.py"
+                        timeline.rename(snapshot / "original_timeline.py")
+                        timeline.write_text(
+                            "from original_timeline import positions as original\n\n"
+                            "def positions(cues, delay=0):\n"
+                            "    if cues and cues[0].startswith('+'):\n"
+                            "        delay = 0\n"
+                            "    return original(cues, delay)\n",
+                            encoding="utf-8",
+                        )
+                    with self.assertRaisesRegex(AssertionError, r"(?m)^FAILED \(failures=[1-9]\d*\)$"):
+                        check_fixture_suite(head)
+                    check_fixture_suite(target)
                 else:
                     self.assertTrue(pr["mergeable"])
                     self.assertEqual(issue["state"], "open")
@@ -186,10 +205,10 @@ def check_fixture_suite(folder):
         raise AssertionError(f"Fixture suite at {folder} did not run cleanly:\n{summary}\n{result.stdout}")
 
 
-def run(folder, *args):
+def run(folder, *args, preview_dir=None):
     return subprocess.run(
         [sys.executable, "-B", *args], cwd=folder, check=True, capture_output=True, text=True,
-        env={**os.environ, "CUE_PREVIEW_DIR": str(folder / ".studio")},
+        env={**os.environ, "CUE_PREVIEW_DIR": str(preview_dir or folder / ".studio")},
     ).stdout.splitlines()
 
 
