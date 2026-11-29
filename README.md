@@ -1,37 +1,29 @@
-# ![Diffwren](docs/assets/diffwren-cover.jpg)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/review-replay-still.png">
+  <img src="docs/assets/review-replay.gif" alt="Diffwren pre-PR review. The agenda test passes, but the candidate drops session 7 when two titles differ only by case." width="900">
+</picture>
 
-## What did I miss before I open this PR?
+# What did I miss before I open this PR?
 
-Your patch works on the case you fixed. The tests pass. **Diffwren takes a second look from the maintainer’s side of the review.** It reads the issue and the rules for the part of the repository you changed, follows your diff into the code that uses it, and tries to reproduce anything that could hold up the contribution.
+**Diffwren gives open-source contributors a second review while the patch is still local.** It reads the issue and the repository’s contribution rules, follows the changed behavior to a real caller, and reports what it can reproduce.
 
 ```text
 @diffwren verify this before I open the PR
 ```
 
-Run it in the development chat while your branch or working tree is still local. You get a verdict, evidence for each finding, and any important checks that remain open. Your source and existing tests stay in your hands.
-
-[Install](#install) · [Run a review](#run-a-review) · [Example finding](#what-a-finding-looks-like) · [Benchmarks](#how-we-evaluate-it)
+[Install](#install) · [Run a review](#run-a-review) · [See the evidence](#how-we-evaluate-it) · [Field reports](qa-runs/README.md)
 
 [![Package and exercise checks](https://github.com/kg290/diffwren/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/kg290/diffwren/actions/workflows/check.yml)
 
-## What it checks in your repository
-
-| Before you send the patch | Where Diffwren looks |
-| --- | --- |
-| **Did I fix the issue the maintainer agreed to?** | The original report, later clarifications, and the behavior on the base revision. |
-| **Who else relies on what I changed?** | Callers, commands, saved data, and supported configurations that share the changed behavior. |
-| **Would this test have caught the bug?** | The actual assertion and, when practical, the same input on both revisions. |
-| **Did I leave out something this project requires?** | Applicable contribution instructions, package guidance and CI. A required release note should have a rule and a reason it applies to this patch. A neighboring PR that happened to include one is a clue. |
-
 ## What a finding looks like
 
-> **Changes needed — case-insensitive sorting drops a session.** The export guide promises one row per session and allows repeated titles. With `7:Demo 9:demo`, the baseline exports both IDs. The candidate exports only `9:demo`. The existing alphabetical-order test passes because its titles are distinct.
+> **Changes needed — the export loses a session.** The agenda accepts repeated titles and promises one row per ID. Give it `7:Demo` and `9:demo`. The baseline prints both. The candidate prints only `9:demo`. Its alphabetical-order test passes on both revisions because it uses two distinct titles.
 
-This example comes from the small agenda project shipped with Diffwren. The same probe clears the candidate that preserves both rows. You can run it locally. [Exercise](evals/README.md) · [Expected outputs](evals/rubric.md)
+The animation above replays this example from Diffwren’s own fixture. A second candidate fixes the ordering and keeps both rows. The same probe clears that patch. [Run the exercise](evals/README.md) · [Check the expected outputs](evals/rubric.md)
 
 ## Install
 
-From a Codex CLI with plugin support, register this checkout as a local marketplace. Keep the checkout available as its source.
+From a Codex CLI with plugin support, register this checkout as a local marketplace. Keep it available as the plugin source.
 
 ```sh
 git clone https://github.com/kg290/diffwren.git
@@ -45,27 +37,29 @@ The listing should show `diffwren` installed and enabled. For another host with 
 
 ## Run a review
 
-Type **`@diffwren`** in the Codex composer, select **Diffwren**, then add your request. You can also type **`/diffwren`** and select the skill. If you installed it while a chat was open, try the picker in a fresh chat.
+In the Codex composer, type **`@diffwren`**, select **Diffwren**, and add your request. You can also select the skill with **`/diffwren`**. If you just installed it and the picker hasn’t refreshed, open a fresh chat.
 
-| Where you are | What to ask |
+| When | Ask |
 | --- | --- |
-| My local change is ready | `@diffwren verify this before I open the PR` |
-| I’m returning to a draft PR | `@diffwren verify <PR URL> against the issue and the current target branch` |
-| I want a fresh reviewer to pick up my work | `Prepare a Diffwren handoff for this change` |
+| Your branch or working tree is ready | `@diffwren verify this before I open the PR` |
+| You’re returning to a draft | `@diffwren verify <PR URL> against the issue and the current target branch` |
+| You want a fresh reviewer | `Prepare a Diffwren handoff for this change` |
 
-A development chat can pass along a working command, a fixture location or a maintainer’s clarification. The reviewer gets a compact handoff and checks the claims independently. Direct transfer uses authorized delegation where the host supports it. For disconnected sessions, give the packet to a reviewer with access to the same inputs. [Handoff example](evals/rubric.md#observed-development-handoff)
+A handoff carries the original request, revisions, working commands, fixture locations, and open questions. A fresh reviewer can reuse that setup and check the developer’s claims independently. Direct transfer uses authorized delegation where the host supports it. Across disconnected sessions, give the packet to a reviewer with access to the same inputs. [Read a handoff trial](evals/rubric.md#observed-development-handoff)
 
-The reviewer reports **ready for review**, **changes needed** or **inconclusive**. It distinguishes a reproduced defect, an applicable submission requirement and an untested risk. It uses disposable copies for probes. For enforced isolation, use the host’s read-only mount or sandbox for the source and a separate writable location for tests. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
+## What it checks in your repository
+
+- **The requirement.** Does the patch fix the behavior the maintainer agreed to, including later clarifications in the issue?
+- **The caller.** What happens when an actual command, application, saved record, or older reader consumes the changed output?
+- **The test.** Would the strongest regression test fail on the unfixed revision for the intended reason?
+- **The contribution.** Is a required check, migration note, or document missing? Diffwren cites the project rule and explains why it applies to this diff.
+
+You get **ready for review**, **changes needed**, or **inconclusive**, along with reproduction steps and material gaps. Diffwren runs probes in disposable copies. For enforced isolation, use the host’s read-only mount or sandbox for the source and a writable scratch location. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
 
 ## How we evaluate it
 
-**Does it catch a real omission? Does it also clear a good patch?** The exercises include a broken candidate, a compatible candidate, and a release decision that depends on an unavailable consumer. In the [pre-PR exercise](evals/pre-pr.md), two repositories get the same correct patch. Only one requires the contributor to add a release note.
+**Can the same patch be ready in one repo and incomplete in another?** In the paired pre-PR trial, both reviewers received identical working code. One found a missing release note and cited the rule requiring it. The other cleared the patch because its maintainers write the notes after merge. [Reproduce the comparison](evals/pre-pr.md)
 
-The 0.6 study recorded **eight reviews across four public PRs** and **nine controlled reviews**. Ordinary review and both Diffwren versions reached the expected decisions on all three controlled assignments. Those runs demonstrate what was verified. They do not establish a general detection-rate advantage. [Method, results and limits](qa-runs/0.6-verification-benchmark.md)
+The broader 0.6 study recorded eight reviews across four public PRs and nine controlled reviews. Ordinary review and both Diffwren versions reached the expected decisions on all three controlled assignments. Whether Diffwren improves overall detection rates remains open. [Methods, results and limits](qa-runs/0.6-verification-benchmark.md)
 
-| Explore | Start here |
-| --- | --- |
-| See which skill is installed and which companion ideas are proposed | [Skill guide](docs/proposed-skills.md) |
-| Examine Diffwren’s independent observations on pinned revisions | [Field reports](qa-runs/README.md) |
-| Repeat a blind comparison | [Evaluation instructions](evals/README.md) · [Grading rubric](evals/rubric.md) |
-| Report something the reviewer missed | [QA feedback](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) · [Contributing](CONTRIBUTING.md) |
+[Benchmark index](qa-runs/README.md) · [Companion skill ideas](docs/proposed-skills.md) · [Report a miss](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) · [Contributing](CONTRIBUTING.md)
