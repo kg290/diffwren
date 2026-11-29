@@ -1,5 +1,7 @@
 <picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="docs/assets/review-replay-mobile-still.png">
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/review-replay-still.png">
+  <source media="(max-width: 600px)" srcset="docs/assets/review-replay-mobile.gif">
   <img src="docs/assets/review-replay.gif" alt="Diffwren pre-PR review. The agenda test passes, but the candidate drops session 7 when two titles differ only by case." width="900">
 </picture>
 
