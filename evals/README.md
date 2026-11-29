@@ -4,6 +4,8 @@ For a local change without a remote, try the [working-tree review](local-change.
 
 For a follow-up review, use the [two-finding branch exercise](follow-up.md). The earlier report and the integration target refer to different commits.
 
+For a bug fix guarded only where the symptom was reported, use the [expense report exercise](#a-fix-at-the-reported-entry-point).
+
 For individual skills, use the [companion skill trials](companions.md). They include the contributor prompts, observed controls, and the different conclusions a test audit and an upgrade check can draw from the same roster change.
 
 ## A regression in an export
