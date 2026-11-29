@@ -1,12 +1,12 @@
 {
   "name": "diffwren",
-  "version": "0.6.0",
-  "description": "Independent verification of code changes using a development handoff and repository evidence.",
+  "version": "0.7.0",
+  "description": "Find what you missed before opening an upstream PR. Diffwren checks your finished patch against the repository's contribution rules and affected workflows.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Diffwren",
-    "shortDescription": "Verify a change and trace regressions through its callers",
+    "shortDescription": "Check your patch against upstream requirements before review",
     "category": "Productivity",
-    "defaultPrompt": ["Independently verify this change before review."]
+    "defaultPrompt": ["Before I send this change upstream, check what this repository expects, verify the affected workflows and show me anything I missed. Keep the checkout read-only."]
   }
 }

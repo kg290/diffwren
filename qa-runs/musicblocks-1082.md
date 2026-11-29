@@ -1,6 +1,6 @@
 # Diffwren trial on Music Blocks PR #1082
 
-[Pull request](https://github.com/sugarlabs/musicblocks-v4/pull/1082) · [Original issue](https://github.com/sugarlabs/musicblocks-v4/issues/1054)
+Diffwren independently reviewed a public contribution to Sugar Labs’ Music Blocks v4 repository. The results below describe the pinned revision tested in that review. [Upstream repository](https://github.com/sugarlabs/musicblocks-v4) · [Pull request](https://github.com/sugarlabs/musicblocks-v4/pull/1082) · [Original issue](https://github.com/sugarlabs/musicblocks-v4/issues/1054)
 
 ## Context the reviewer received
 

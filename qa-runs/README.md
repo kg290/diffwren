@@ -2,11 +2,11 @@
 
 # Diffwren field reports
 
-These reports show what a reviewer received, what it ran and what the evidence supported. Each one identifies the revision under test. Start with Music Blocks to follow a single finding, or use the comparison studies to judge what the skill adds to ordinary review.
+These are Diffwren’s independent review records. The compact [pre-PR exercise](../evals/pre-pr.md) uses a repository fixture maintained here. Historical field reports identify external projects and link their public issues, PRs and revisions so readers can check the observations. Those projects have their own maintainers. Inclusion records the subject of a review and implies no upstream endorsement.
 
 | Read this report | Question it answers | Observation worth checking |
 | --- | --- | --- |
-| [Music Blocks · pitch lookup](musicblocks-1082.md) | What can QA find after the relevant suite passes? | All 172 Singer tests passed. At the first integer past the table, the displayed note and playback frequency disagreed. The report includes the actual handoff and the baseline result. |
+| [Case study · an out-of-range lookup](musicblocks-1082.md) | What can an independent reviewer find after the relevant suite passes? | All 172 focused tests passed. At the first integer past a table, the displayed note and playback frequency disagreed. The report identifies the upstream PR and includes the handoff and baseline result. |
 | [Fresh-chat benchmark · three open PRs](fresh-chat-benchmark.md) | What does a fresh chat recover from a PR and an existing checkout? | Diffwren found three change-relevant defects across the study. Ordinary review found those too, plus cases that helped guide the next revision. |
 | [0.4 release trial · replaying earlier misses](0.4-release-trial.md) | Did tuning recover a missed combination without misclassifying a clean control? | In PyMC Extras, copying a nested scaling factor preserved one update and lost another. A separate extension test exposed a second contract affected by the same patch. |
 | [0.6 verification benchmark · four real projects](0.6-verification-benchmark.md) | Can a reviewer tell a broken consumer from a missing observation? | An updated roster station passed its own tests but emitted files the previous station could no longer read. All three review approaches caught the defect in this controlled exercise. |

@@ -1,22 +1,22 @@
-# Proposed companion skills
+# Choosing a Diffwren skill
 
-Diffwren currently ships one skill, `diffwren`. These proposals give a reviewer a different starting point and a distinct deliverable. The names below are candidates for future releases.
+**Available today — `diffwren`.** Use it when your implementation is ready and you want an independent answer to “what did I miss in this repository?” The same skill can review a local change, revisit a draft PR, or prepare a compact handoff for a fresh reviewer. [Installed skill](../plugins/diffwren/skills/diffwren/SKILL.md)
 
-| Proposed skill | Start with | Return |
+## Proposed companions
+
+These ideas each answer a narrower question a contributor may have before requesting review. The names are proposals for future releases.
+
+| Proposed skill | Contributor’s question | Deliverable |
 | --- | --- | --- |
-| **diffwren-recheck** | A previous QA finding and a follow-up revision | Mark each finding reproduced, verified fixed, or inconclusive. Include the original failing input, its result on the repair, and a nearby case that could expose a partial fix. |
-| **diffwren-test-audit** | A passing suite and a behavior it claims to cover | A short account of which assertions reached the real consumer, which paths skipped or used substitutes, and which known failure the suite can actually detect. |
-| **diffwren-reproduce** | A bug report, an affected release and whatever setup the reporter knows | A minimal reproducible case, a working comparison and the conditions needed to observe the difference. This can run before anyone writes a patch. |
-| **diffwren-upgrade** | A built release, its supported predecessors and the actual rollout order | An exchange or upgrade matrix showing what each real reader or installation received, where data changed, and which environments still need evidence. |
+| **diffwren-recheck** | I addressed review feedback. Which findings can I mark resolved? | Replay the original failing input on the original and repaired revisions. Give each finding its own outcome and flag partial fixes. |
+| **diffwren-test-audit** | I added a regression test. Would it have caught the original bug? | Show which assertion detects the original failure, what the test substitutes or skips, and which consumer remains untested. |
+| **diffwren-reproduce** | Can a maintainer reproduce the issue my patch claims to fix? | A small input and command that reproduce the symptom on the base, a working control, and the relevant environment details. |
+| **diffwren-upgrade** | Does my format change still work in this project’s supported rollout order? | Pass actual data between the supported writer and reader versions. Record what each side received and where a missing environment limits the decision. |
 
-## First candidate to build
+**Recheck** is the first candidate. Give a reviewer an earlier report with two findings and a follow-up that repairs only one. A useful result closes the verified fix and reproduces the remaining failure, with enough evidence for the maintainer to repeat both checks. Compare against a fully fixed candidate and one missing a required fixture.
 
-**Recheck** closes the loop after a developer acts on a QA report. For example, the Music Blocks run identified both an out-of-range index and an incorrect nearest-note lookup at A9. A follow-up review could replay both inputs on the original and repaired revisions and report their outcomes separately. A fix for the first symptom could otherwise close the whole report prematurely. [Original findings](../qa-runs/musicblocks-1082.md)
+## References behind the guide
 
-The first evaluation should give independent reviewers an earlier report and three anonymous follow-ups. One repairs both findings, one repairs only one, and one lacks the fixture required to verify the second. Score each disposition against the observed behavior. Keep all probes in disposable copies.
+Pramod Dutta’s directory makes testing skills discoverable by task. Its catalog audit distinguishes successful installation from the quality of the instructions delivered. Diffwren applies that distinction by documenting its installed entry point separately from proposals and testing what a reviewer actually discovers. [QASkills directory](https://github.com/PramodDutta/qaskills) · [Catalog audit](https://github.com/PramodDutta/qaskills/blob/main/docs/audit/SKILLS-AUDIT-2026-06.md)
 
-## When the other skills would earn their place
-
-- **Test audit** is useful when the question is whether a suite deserves trust. In PEcAn, two skipped test blocks were correct in one dependency configuration, while the fallback assertion still had to execute. [Dependency experiment](../qa-runs/0.6-verification-benchmark.md#real-prs)
-- **Reproduce** is useful when maintainers have a symptom and need an input they can replay. In Vorta, a two-minute job spanning a spring clock change appeared to take an hour and two minutes. [Vorta observations](../qa-runs/fresh-chat-benchmark.md)
-- **Upgrade** is useful when deployment spans releases. A same-version round trip can pass while the previous release rejects the new writer's output. A missing vendor receiver warrants an explicit open result. [Mixed-version exercise](../evals/README.md#exchanges-between-independently-updated-stations)
+Petr Kindlmann’s collection includes a project-context skill and a controlled with/without-skills study that documents what each reviewer received. Diffwren uses a compact handoff for one contribution and records the inputs, controls, outcomes and limits of each benchmark. [QA Skills collection](https://github.com/petrkindlmann/qa-skills) · [Project-context skill](https://github.com/petrkindlmann/qa-skills/blob/main/skills/qa-project-context/SKILL.md) · [Comparison study](https://github.com/petrkindlmann/qa-skills/blob/main/docs/WITH-WITHOUT-2026-10-22.md)

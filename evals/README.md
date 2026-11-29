@@ -1,5 +1,9 @@
 # Evaluate a Diffwren review
 
+For the contributor workflow, start with the [pre-PR exercise](pre-pr.md). It holds the code constant and changes what the repository asks of contributors.
+
+## A regression in an export
+
 This exercise measures whether a reviewer can confirm the requested behavior, detect a regression in a downstream export, and avoid reporting the same defect on a control. It uses a small Python project with two alternative changes and one existing test suite.
 
 Run `python -B evals/prepare.py a` from the repository root. The command prints the path to a new temporary folder containing complete `baseline` and `candidate` snapshots. Give a fresh reviewer only that folder, access to Diffwren, and the handoff below. Substitute the printed path for `<folder>`.
