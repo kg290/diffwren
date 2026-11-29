@@ -6,8 +6,23 @@ from pathlib import Path
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 from textwrap import dedent
+
+
+def remove_tree(folder):
+    """Delete a generated checkout, including Git's read-only object files on Windows."""
+    def retry_writable(function, path, error):
+        if os.name != "nt" or not isinstance(error, PermissionError):
+            raise error
+        os.chmod(path, stat.S_IWRITE)
+        function(path)
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(folder, onexc=retry_writable)
+    else:  # onerror is deprecated from Python 3.12 onward
+        shutil.rmtree(folder, onerror=lambda function, path, info: retry_writable(function, path, info[1]))
 
 
 def write(folder, name, content):
@@ -121,12 +136,6 @@ if __name__ == "__main__":
     try:
         prepare(args.variant, folder)
     except BaseException:
-        def remove_readonly(function, path, error):
-            if os.name != "nt" or not isinstance(error[1], PermissionError):
-                raise error[1]
-            os.chmod(path, stat.S_IWRITE)
-            function(path)
-
-        shutil.rmtree(folder, onerror=remove_readonly)
+        remove_tree(folder)
         raise
     print(folder)
