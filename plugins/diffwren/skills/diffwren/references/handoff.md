@@ -16,13 +16,13 @@ Use a handoff when another agent or session will verify the change. The developm
 
 ### Example packet
 
-> **Task** — Sort agenda titles without regard to case. The change request supplies the new ordering rule. The project README describes the existing export contract.
+> **Task** — Resume an interrupted download. The request says a resumed file must match an uninterrupted one.
 >
-> **Target and entry points** — Review the supplied base and candidate snapshots. Start at `agenda.py`, which prints the sessions returned by `order_sessions`.
+> **Target and entry points** — The supplied base and candidate snapshots include the downloader and the command that writes its output. The development session used a local HTTP fixture with range support. Its location and launch command are in the attached test log.
 >
-> **Reported verification** — The implementer reports that `python -m unittest` passed from the candidate root. No output log accompanies the claim.
+> **Reported verification** — The implementer reports that the candidate’s downloader tests passed. The attached log records fixture setup only.
 >
-> **Unknown** — The request does not specify a locale-specific ordering rule.
+> **Unknown** — There is no captured response for a server that ignores range requests.
 
 Keep the example’s structure only where it helps. For a dirty checkout, name the staged, unstaged and untracked inputs that matter and confirm the receiving environment can access them. Comparing a clean archive of HEAD with a patch that exists only on the developer's machine would verify the wrong software.
 

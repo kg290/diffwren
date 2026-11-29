@@ -1,6 +1,7 @@
 """Check Diffwren's package wiring and the public behavior of the review fixtures."""
 
 import csv
+import io
 import json
 import os
 import re
@@ -9,9 +10,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from cue_export import prepare_cues
+from local_change import prepare as prepare_local
 from prepare import prepare, prepare_pre_pr
 
 
@@ -19,6 +22,39 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DiffwrenChecks(unittest.TestCase):
+    def test_local_change_keeps_saved_jobs_only_on_control(self):
+        for variant in ("a", "b"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as temp:
+                repo = Path(temp)
+                prepare_local(variant, repo)
+                git_env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+                git_env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+                status = subprocess.check_output(
+                    ["git", "-c", f"core.excludesFile={os.devnull}", "--no-optional-locks", "status", "--porcelain"],
+                    cwd=repo, text=True,
+                    env=git_env,
+                ).splitlines()
+                self.assertCountEqual(status, ["M  stations.py", " M test_stations.py", "?? nicknames.py"])
+                archive = subprocess.check_output(["git", "archive", "--format=zip", "HEAD"], cwd=repo, env=git_env)
+                with tempfile.TemporaryDirectory() as base, zipfile.ZipFile(io.BytesIO(archive)) as files:
+                    files.extractall(base)
+                    check_fixture_suite(Path(base))
+                    self.assertEqual(run(Path(base), "dispatch.py", "select", "west"), ["pier"])
+                    self.assertEqual(run(Path(base), "dispatch.py", "resume", "night.job"), ["pier"])
+                check_fixture_suite(repo)
+                self.assertEqual(run(repo, "dispatch.py", "select", "east"), ["mill"])
+                with self.assertRaises(subprocess.CalledProcessError) as rejected:
+                    run(repo, "dispatch.py", "select", "west")
+                self.assertEqual(rejected.exception.returncode, 2)
+                self.assertEqual(rejected.exception.stderr.strip(), "ambiguous nickname")
+                if variant == "a":
+                    with self.assertRaises(subprocess.CalledProcessError) as resume:
+                        run(repo, "dispatch.py", "resume", "night.job")
+                    self.assertEqual(resume.exception.returncode, 2)
+                    self.assertEqual(resume.exception.stderr.strip(), "ambiguous nickname")
+                else:
+                    self.assertEqual(run(repo, "dispatch.py", "resume", "night.job"), ["pier"])
+
     def test_fixture_suite_rejects_missing_coverage(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
@@ -51,6 +87,10 @@ class DiffwrenChecks(unittest.TestCase):
         claude_manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text())
         self.assertEqual(claude_manifest["name"], manifest["name"])
         self.assertEqual(claude_manifest["version"], manifest["version"])
+        logo = plugin / manifest["interface"]["logo"]
+        self.assertTrue(logo.is_file())
+        self.assertEqual(logo, plugin / claude_manifest["icon"])
+        self.assertEqual((skill / "LICENSE").read_text(), (ROOT / "LICENSE").read_text())
         self.assertEqual(skill, (plugin / "skills/diffwren").resolve())
         self.assertTrue(skill.is_relative_to(plugin))
         self.assertTrue((skill / "agents/openai.yaml").is_file())

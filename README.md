@@ -2,9 +2,9 @@
   <img src="docs/assets/field-cover.jpg" width="1000" alt="Diffwren. A rust-colored wren inspects the added and removed lines of a patch.">
 </p>
 
-<h1 align="center">What did I miss before I open this PR?</h1>
+<h1 align="center">What did my tests miss?</h1>
 
-<p align="center">Diffwren gives open-source contributors an independent review while the patch is still local.<br>It reads the repo’s rules, follows the change to a real caller, and shows you where it breaks.</p>
+<p align="center">Diffwren gives your code changes an independent, read-only QA pass.<br>Before you open a pull request, it follows the change through the project and tries to reproduce what could break.</p>
 
 <p align="center">
   <a href="evals/pre-pr.md"><img src="docs/assets/git-trial.svg" alt="Git — see the pre-PR trial"></a>
@@ -67,16 +67,18 @@ In the Codex composer, type **`@diffwren`**, select **Diffwren**, then add your 
 
 | What you’re working on | What to ask |
 | --- | --- |
-| A local branch | `@diffwren verify this before I open the PR` |
+| A local change in progress | `@diffwren verify my working changes against the original request` |
+| A finished open-source contribution | `@diffwren verify this before I open the PR` |
 | An existing pull request | `@diffwren verify <PR URL> against the issue and current target branch` |
-| A handoff to a fresh reviewer | `Prepare a Diffwren handoff for this change` |
+| A development chat with useful setup history | `Use Diffwren to hand this change to a fresh reviewer and return its findings` |
+| A packet for another session | `Prepare a Diffwren handoff for this change` |
 
 <details>
 <summary><strong>What context reaches a fresh reviewer?</strong></summary>
 
-The handoff gathers the original request, relevant maintainer clarifications, base and candidate revisions, working commands, fixture locations, and open questions from the sources available to the agent. It labels developer claims separately from observations. In one trial the packet recovered the agreed clipboard format and the GUI test route, and marked execution as pending.
+Start in the development chat to reuse what it learned. The agent assembles the original request, relevant decisions, revisions or working changes, commands, fixture locations, and open questions from the sources it can access. A host with authorized delegation can send that packet to a fresh reviewer. In a rehearsal-scheduling trial, the packet carried the location of an external replay and the command to run it. The reviewer used both to reproduce a timing error despite a green suite. [Read the development-to-QA trial](evals/rubric.md#observed-development-handoff)
 
-A host that supports authorized delegation can pass the packet directly. Across disconnected chats, give the new reviewer the packet and access to the same checkout or PR. [Inspect the observed handoff](evals/rubric.md#observed-development-handoff)
+A chat started independently can recover context from the repository, a supplied issue or PR, and other sources its host exposes. Session-only details need a handoff when the new chat cannot access them. Give that reviewer the packet and access to the review inputs. The reviewer distinguishes previous test claims from checks it runs itself.
 
 </details>
 
@@ -84,13 +86,17 @@ A host that supports authorized delegation can pass the packet directly. Across 
 
 <img src="docs/assets/review-path.jpg" width="1000" alt="Three illustrated steps. Read the rule, trace the caller, compare results.">
 
-- **Read the rule.** What behavior did the maintainer agree to? Does this repo require a migration note, changelog entry, or particular check for this change?
+- **Read the rule.** What did the original task promise? Check the relevant contracts, documentation, and assumptions held by other parts of the project. For an upstream contribution, include applicable maintainer decisions and contribution rules.
 - **Trace the caller.** Which command, application, saved record, or older reader actually consumes the changed output? Exercise that path with realistic data.
 - **Compare results.** Run the candidate’s strongest test on the unfixed revision when feasible. Check why it fails. Use a separate probe for behavior the test never reaches.
 
-The report gives a verdict of **ready for review**, **changes needed**, or **inconclusive**. It records what ran, how to reproduce confirmed findings, and which gaps could change the verdict. Diffwren leaves the implementation and existing tests alone and runs temporary probes in disposable copies. For enforced isolation, give the host a read-only source mount and writable scratch space. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
+The report gives a verdict of **ready for review**, **changes needed**, or **inconclusive**. It records which requirements were verified, the consumers examined, what ran, how to reproduce confirmed findings, and which uncertainties could change the decision.
+
+Diffwren instructs the agent to preserve the implementation and existing tests, run temporary probes in disposable copies, and check the original state afterward. The host controls write permissions. For enforced isolation, use a read-only source mount, writable scratch space, and disposable copies of any data the tests touch. [Investigation guide](plugins/diffwren/skills/diffwren/references/investigation.md) · [Reporting guide](plugins/diffwren/skills/diffwren/references/reporting.md)
 
 ## How we evaluate it
+
+**Do passing tests hide a regression in a local change?** Two reviewers received private working trees with no remote. Both candidates correctly rejected ambiguous station nicknames. Only one also rejected a permanent ID stored in an existing job. The reviewers reproduced the failure on that candidate and cleared the working control. [Local change trial and reproduction](evals/local-change.md#observed-09-trial)
 
 **Can identical code be ready in one repository and incomplete in another?** Two independent reviewers received the same working agenda patch. Only the contribution rules differed.
 
@@ -107,6 +113,8 @@ In a later open-PR trial, ten focused GUI tests passed on two Qt versions. An or
 | **8 reviews across 4 public PRs** | In one dashboard, all three candidate unit tests passed. Both reviewers rendered the grid and found that a header could identify the wrong change. They reproduced it on the base revision too, establishing that it predated the patch. |
 | **9 reviews across 3 controlled assignments** | Ordinary review and both Diffwren versions reached all three expected decisions. One candidate broke an older reader, one preserved compatibility, and one lacked evidence for a vendor-specific decision. |
 
-These runs demonstrate reproducible findings and clean controls. The sample is too small to estimate how many bugs Diffwren catches in production or whether it outperforms ordinary review. [Methods, revisions, and results](qa-runs/0.6-verification-benchmark.md)
+The agenda and roster exercises measure how reviewers apply familiar guidance. Real-PR comparisons record what each reviewer actually found. The sample is too small to estimate how many bugs Diffwren catches in production or whether it outperforms ordinary review. [Methods, revisions, and results](qa-runs/0.6-verification-benchmark.md)
 
 [All field reports](qa-runs/README.md) · [Report a missed bug](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) · [Companion skill ideas](docs/proposed-skills.md) · [Contributing](CONTRIBUTING.md)
+
+Diffwren is distributed under the [MIT License](LICENSE).

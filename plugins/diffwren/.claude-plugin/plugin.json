@@ -1,6 +1,8 @@
 {
   "name": "diffwren",
-  "version": "0.8.1",
-  "description": "Check a finished patch against upstream requirements and verify behavior through the callers that use it.",
+  "version": "0.9.0",
+  "license": "MIT",
+  "icon": "./assets/icon.png",
+  "description": "Independent, read-only QA for existing changes. Reuse development context, trace affected workflows and report reproducible bugs before review.",
   "author": { "name": "kg290" }
 }

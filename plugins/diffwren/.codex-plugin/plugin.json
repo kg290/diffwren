@@ -1,12 +1,13 @@
 {
   "name": "diffwren",
-  "version": "0.8.1",
-  "description": "Find what you missed before opening an upstream PR. Diffwren checks your finished patch against the repository's contribution rules and affected workflows.",
+  "version": "0.9.0",
+  "description": "Independent, read-only QA for existing changes. Reuse development context, trace affected workflows and report reproducible bugs before review.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Diffwren",
-    "shortDescription": "Check your patch against upstream requirements before review",
+    "logo": "./assets/icon.png",
+    "shortDescription": "Find bugs and regressions through the callers your change affects",
     "category": "Productivity",
-    "defaultPrompt": ["Before I send this change upstream, check what this repository expects, verify the affected workflows and show me anything I missed. Keep the checkout read-only."]
+    "defaultPrompt": ["Independently verify this change against the original request. Use the available development context, exercise affected callers and report what the tests missed. Preserve the implementation."]
   }
 }

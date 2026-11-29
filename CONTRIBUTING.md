@@ -2,6 +2,8 @@
 
 Start with a QA failure worth improving. Describe what the reviewer received, what it checked, and which behavior it missed or incorrectly reported. A small base/candidate example or two pinned revisions make the issue easier to investigate.
 
+A local feature, bug fix, or refactor can make a good case. Show where a real consumer depends on the changed behavior, or which development detail a fresh reviewer needed to recover. Keep changes to the implementation under review in its own development process.
+
 Use the [QA feedback form](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) for a missed defect or false alarm. The [field reports](qa-runs/README.md) show the level of evidence needed to turn a finding into a benchmark. For a new skill, start with the user's input and the specific deliverable it should produce. [Proposed companion skills](docs/proposed-skills.md)
 
 ## Choose where the change belongs
@@ -13,7 +15,7 @@ Use the [QA feedback form](https://github.com/kg290/diffwren/issues/new?template
 ## Take a change through review
 
 1. Create a topic branch from current `main`. Keep one logical change per pull request.
-2. Exercise the affected path. For a behavior change, run a fresh reviewer with the original request, the candidate and the documented handoff. Keep expected findings out of the reviewer's input. For packaging changes, install from the checkout in a disposable profile and check skill discovery.
+2. Exercise the affected path. For a behavior change, run a fresh reviewer with the original request, the candidate and any handoff under test. Keep the expected finding and its reproduction out of both the assignment and the skill examples when assessing independent discovery. For packaging changes, install from the checkout in a disposable profile and check skill discovery.
 3. Include the commands, outcomes and coverage limits in the pull request. Bump the plugin version when the installed package changes.
 4. Review the diff and applicable check results before merging. Confirm the merge reached `main` before opening a dependent pull request.
 

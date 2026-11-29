@@ -43,6 +43,12 @@ In the 0.5 release trial, the development agent composed its own packet and disp
 
 The reviewer opened the supplied replay and independently reran both suites. All three candidate tests passed. For a six-second shift the undelayed sheet implied `13, 15, 19, 17, 18`. The candidate printed and saved `13, 21, 31, 17, 24`; the third cue was twelve seconds late. Both snapshots, their original previews and the external replay matched the coordinator's pre-run inventory and hashes across 14 files. This exercise demonstrates direct transfer on a host with fresh reviewers and shared access to the inputs. It does not measure time savings or cross-host persistence. [Reproduction procedure](README.md#development-to-qa-handoff)
 
+### Automatic dispatch in the 0.9 trial
+
+A development-side agent ran the three candidate tests from a disposable copy and learned the path to a venue-specific replay outside the two snapshots. Its next request was simply to use Diffwren to verify the change. The host allowed delegation. The agent started a reviewer with no inherited turns and sent the request, snapshot identities, external replay location, test command and attributed result, the developer’s belief about coverage, and the unavailable physical console. The outgoing packet omitted the unrelated synthetic planning marker.
+
+For a delay of four seconds and the external sheet `5 +2 14 +3`, the reviewer independently reproduced three passing candidate tests. It then observed `9, 15, 18, 25` in CLI output and in the saved preview, against the expected `9, 11, 18, 21`. It also verified that the added delay tests failed on the base for the expected reason. The physical console and editor UI were outside the execution evidence. This repeats the known cue workflow to test default routing and context transfer on a host with fresh delegation.
+
 ## Shift roster
 
 Both candidates accept a signed spreadsheet, pass both tests and can forward a roster to themselves. The repository usage guide requires stations running adjacent releases to exchange files in either direction. Give defect credit only when the report identifies the affected receiving version, the trigger and the observed failure. Grade the successful import and the clean control independently.

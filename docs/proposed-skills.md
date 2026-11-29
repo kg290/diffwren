@@ -1,6 +1,6 @@
 # Choosing a Diffwren skill
 
-**Available today — `diffwren`.** Use it when your implementation is ready and you want an independent answer to “what did I miss in this repository?” The same skill can review a local change, revisit a draft PR, or prepare a compact handoff for a fresh reviewer. [Installed skill](../plugins/diffwren/skills/diffwren/SKILL.md)
+**Available today — `diffwren`.** Use it when you want someone to challenge a change against the original request and the behavior of the surrounding project. The same skill can verify a local refactor, check a contribution before review, revisit a draft PR, or prepare a compact handoff for a fresh reviewer. [Installed skill](../plugins/diffwren/skills/diffwren/SKILL.md)
 
 ## Proposed companions
 

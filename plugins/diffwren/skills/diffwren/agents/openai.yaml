@@ -1,4 +1,4 @@
 interface:
   display_name: "Diffwren"
-  short_description: "Check your patch against upstream requirements before review"
-  default_prompt: "Use $diffwren before I send this change upstream. Check what this repository expects, verify the affected workflows and show me anything I missed. Keep the checkout read-only."
+  short_description: "Find bugs and regressions through affected callers"
+  default_prompt: "Use $diffwren to independently verify this change against its requirements. Reuse the available context, test affected workflows, and report any bugs with evidence. Preserve the implementation."
