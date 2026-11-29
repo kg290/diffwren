@@ -1,12 +1,12 @@
 {
   "name": "diffwren",
-  "metadata": { "description": "Independent QA for local changes and open-source contributions." },
+  "metadata": { "description": "Independent pre-PR checks for local changes and open-source contributions." },
   "owner": { "name": "kg290" },
   "plugins": [
     {
       "name": "diffwren",
       "source": "./plugins/diffwren",
-      "description": "Read-only pre-review QA with skills for bug reproduction, regression tests, version compatibility and follow-up reviews."
+      "description": "Read-only pre-PR checks with skills for bug reproduction, regression tests, version compatibility and follow-up reviews."
     }
   ]
 }

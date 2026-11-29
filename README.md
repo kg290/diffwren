@@ -4,7 +4,7 @@
 
 <h1 align="center">What did my tests miss?</h1>
 
-<p align="center">Diffwren gives your code changes an independent, read-only QA pass.<br>Before you open a pull request, it follows the change through the project and tries to reproduce what could break.</p>
+<p align="center">Diffwren is an independent, read-only pre-PR check for code changes.<br>Before you open or update a pull request, it follows the change through the project and tries to reproduce what could break.</p>
 
 <p align="center">
   <a href="evals/pre-pr.md"><img src="docs/assets/git-trial.svg" alt="Git — see the pre-PR trial"></a>
@@ -63,10 +63,12 @@ Start a fresh Claude Code session in the repository you want to review and enter
 
 ## Choose a skill
 
+Each skill answers one question a contributor may have before opening or updating a pull request.
+
 | Your question | Select this skill | What you get |
 | --- | --- | --- |
 | Is my change ready for review? | **diffwren** | A verdict grounded in the original task, affected callers and executed checks. |
-| Can a maintainer reproduce this report? | **diffwren-reproduce** | A short replay on the affected build, with expected output, actual output and a control. |
+| Does the bug my patch fixes reproduce without it? | **diffwren-reproduce** | A short replay on the unfixed build, with expected output, actual output and a control a maintainer can rerun. |
 | Would my test have caught the original bug? | **diffwren-test-audit** | Evidence of what the same test catches on each revision and which consumer it misses. |
 | Can old and new versions exchange or reopen this data? | **diffwren-upgrade** | A compatibility result for each direction the project supports, using actual writer output. |
 | I pushed a repair. Which findings can I close? | **diffwren-recheck** | A decision for each earlier finding after replaying its original trigger on the repair. |

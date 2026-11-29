@@ -1,7 +1,7 @@
 ---
 name: diffwren-reproduce
 license: MIT
-description: Turn a reported functional bug into a replay another maintainer can run. Use when a contributor needs to establish the symptom on an affected revision, narrow its trigger, or explain why it remains unconfirmed.
+description: Turn a reported functional bug into a replay another maintainer can run. Use before a PR to confirm the bug a patch fixes on the unfixed revision, or when a contributor needs to establish a reported symptom on an affected revision, narrow its trigger, or explain why it remains unconfirmed.
 ---
 
 # Diffwren Reproduce
