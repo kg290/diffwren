@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diffwren Recheck"
+  short_description: "Replay reported bugs and verify which findings can close"
+  default_prompt: "Use $diffwren-recheck to replay the findings from the previous review on the updated change and show the evidence for each outcome."

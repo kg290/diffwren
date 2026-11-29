@@ -1,7 +1,7 @@
 ---
 name: diffwren
 license: MIT
-description: Independently verify a code change before review, investigate regressions that pass existing tests, or recheck findings after a fix. Use for read-only QA of local changes and hosted PRs, or to hand development context to a fresh reviewer.
+description: Independently verify a local change or pull request before review. Use for an overall readiness decision grounded in requirements, affected callers and real execution, or to hand development context to a fresh reviewer.
 ---
 
 # Diffwren

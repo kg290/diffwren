@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diffwren Test Audit"
+  short_description: "Show which regressions existing tests catch or miss"
+  default_prompt: "Use $diffwren-test-audit to check whether this test catches the reported regression and which affected callers it covers."

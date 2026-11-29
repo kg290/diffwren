@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diffwren Upgrade"
+  short_description: "Check data exchange across supported versions"
+  default_prompt: "Use $diffwren-upgrade to verify this change against the supported rollout order and report what each reader received."

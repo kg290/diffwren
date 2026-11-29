@@ -4,6 +4,8 @@ For a local change without a remote, try the [working-tree review](local-change.
 
 For a follow-up review, use the [two-finding branch exercise](follow-up.md). The earlier report and the integration target refer to different commits.
 
+For individual skills, use the [companion skill trials](companions.md). They include the contributor prompts, observed controls, and the different conclusions a test audit and an upgrade check can draw from the same roster change.
+
 ## A regression in an export
 
 This exercise measures whether a reviewer can confirm the requested behavior, detect a regression in a downstream export, and avoid reporting the same defect on a control. It uses a small Python project with two alternative changes and one existing test suite.

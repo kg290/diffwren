@@ -4,7 +4,7 @@ Start with a QA failure worth improving. Describe what the reviewer received, wh
 
 A local feature, bug fix, or refactor can make a good case. Show where a real consumer depends on the changed behavior, or which development detail a fresh reviewer needed to recover. Keep changes to the implementation under review in its own development process.
 
-Use the [QA feedback form](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) for a missed defect or false alarm. The [field reports](qa-runs/README.md) show the level of evidence needed to turn a finding into a benchmark. For a new skill, start with the user's input and the specific deliverable it should produce. [Proposed companion skills](docs/proposed-skills.md)
+Use the [QA feedback form](https://github.com/kg290/diffwren/issues/new?template=qa-feedback.md) for a missed defect or false alarm. The [field reports](qa-runs/README.md) show the level of evidence needed to turn a finding into a benchmark. For a new skill, start with the contributor's question, the evidence needed to answer it and how its deliverable differs from the existing options. [Skill catalog](docs/skills.md)
 
 ## Choose where the change belongs
 

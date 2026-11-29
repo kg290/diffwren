@@ -6,7 +6,7 @@
     {
       "name": "diffwren",
       "source": "./plugins/diffwren",
-      "description": "Find bugs and regressions in existing changes through read-only verification of affected workflows."
+      "description": "Read-only pre-review QA with skills for bug reproduction, regression tests, version compatibility and follow-up reviews."
     }
   ]
 }
