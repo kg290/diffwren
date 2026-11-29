@@ -1,3 +1,5 @@
+<img align="right" src="../docs/assets/diffwren-mark.png" width="72" height="72" alt="Diffwren wren mark">
+
 # Diffwren field reports
 
 These reports show what a reviewer received, what it ran and what the evidence supported. Each one identifies the revision under test. Start with Music Blocks to follow a single finding, or use the comparison studies to judge what the skill adds to ordinary review.
