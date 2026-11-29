@@ -33,7 +33,10 @@ def prepare(variant, folder):
         )
 
     git("init", "--quiet", "--template=", "--initial-branch=main")
-    git("config", "--local", "core.excludesFile", os.devnull)
+    # A regular file also works with Git for Windows' filesystem cache enabled.
+    exclude = ".git/fixture-exclude"
+    (folder / exclude).touch()
+    git("config", "--local", "core.excludesFile", exclude)
     write(folder, "README.md", """
         # Station dispatch
 

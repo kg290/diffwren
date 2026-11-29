@@ -36,7 +36,7 @@ class DiffwrenChecks(unittest.TestCase):
                 git_env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
                 git_env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", XDG_CONFIG_HOME=str(config))
                 status = subprocess.check_output(
-                    ["git", "--no-optional-locks", "status", "--porcelain"],
+                    ["git", "-c", "core.fscache=true", "--no-optional-locks", "status", "--porcelain"],
                     cwd=repo, text=True,
                     env=git_env,
                 ).splitlines()
