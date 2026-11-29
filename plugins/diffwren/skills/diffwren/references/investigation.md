@@ -14,6 +14,7 @@ Use the project's own revision system. For Git, these read-only views answer dif
 | “Check my uncommitted changes” | Compare the working files to HEAD, and inspect untracked inputs from `git --no-optional-locks status --short --untracked-files=all`. A diff of tracked files alone can omit a required helper. |
 | “Review this branch” | Identify the intended destination from the request, PR or repository evidence. Compare from the merge base, e.g. `git diff <target>...HEAD`. Status only describes local changes. A branch's tracking remote can point to the contributor's own feature branch. |
 | “Review everything I have locally” | Include the branch changes and relevant staged, unstaged and untracked inputs. State whether the verdict covers the working version or a narrower submission snapshot. |
+| “Is this PR ready?” | Read the PR's base repository, base branch and head SHA from the host. Make a disposable clone of the checkout, fetch the head there (on GitHub, `git -C <scratch> fetch <base repository URL> pull/<number>/head`) and check out `FETCH_HEAD`. Fetching into the user's checkout writes refs and objects to it. Compare from the merge base of that head and the live target tip. If the local branch differs from the pushed head, say which one the verdict covers. |
 
 Give a snapshot without revision history a usable identity such as its supplied label and the relevant file fingerprints. If the target moved, keep completed observations pinned and recheck the paths the intervening changes affect.
 
