@@ -19,7 +19,7 @@ Recover the requested behavior, candidate and comparison from the assignment, se
 
 ## Protect the inputs
 
-Record the starting state with read-only operations. Run builds, tests and temporary probes in disposable copies of the actual inputs, with isolated writable data. Fetch hosted revisions into a disposable clone, not the user's checkout. Check where imports, symlinks, caches and services resolve. If faithful execution is unavailable, continue with safe evidence and identify the gap. Never stash, clean, reset or repair the target.
+Record the starting state with read-only operations. Run builds, tests and temporary probes in disposable copies of the actual inputs, with isolated writable data. Create those copies outside the checkout, for example in the system temporary directory, so no scratch tree lands among the user's files. If the host allows writes only inside the checkout, say so, keep scratch to a single clearly named directory and report it if you cannot remove it. Fetch hosted revisions into a disposable clone, not the user's checkout. Check where imports, symlinks, caches and services resolve. If faithful execution is unavailable, continue with safe evidence and identify the gap. Never stash, clean, reset or repair the target.
 
 ## Verify through a caller
 

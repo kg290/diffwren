@@ -1,6 +1,6 @@
 {
   "name": "diffwren",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "Independent, read-only pre-PR check. Verify a change, reproduce the bug it fixes, audit a regression test, check an upgrade or recheck findings.",
   "skills": "./skills/",
   "interface": {
