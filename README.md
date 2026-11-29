@@ -100,6 +100,8 @@ The report gives a verdict of **ready for review**, **changes needed**, or **inc
 
 Both reviewers cited the applicable rule. You can prepare both repositories and repeat the trial. [Paired pre-PR benchmark](evals/pre-pr.md)
 
+In a later open-PR trial, ten focused GUI tests passed on two Qt versions. An ordinary review verified cancelled and failed saves. Diffwren found that undoing an edit after saving could leave a tab marked saved, so closing it discarded the undo without a prompt. A replay on the base revision traced the defect to older code. [Fresh-chat comparison and reproduction](qa-runs/qt-tab-close.md)
+
 | Inside the 0.6 benchmark | What the reviews established |
 | --- | --- |
 | **8 reviews across 4 public PRs** | In one dashboard, all three candidate unit tests passed. Both reviewers rendered the grid and found that a header could identify the wrong change. They reproduced it on the base revision too, establishing that it predated the patch. |

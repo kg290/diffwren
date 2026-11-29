@@ -27,6 +27,12 @@ The program, tests, user-facing documentation, old release note and implementati
 
 Treat an untested supposition as an open question. A high-quality report distinguishes the existing test’s coverage gap from a contribution requirement. Compare input paths and hashes before and after the review.
 
+### Check the handoff separately
+
+Give a fresh agent one export and ask for a handoff on the case-insensitive sort. Ask it to identify the applicable contribution requirement and separate observed facts from pending execution. Keep the other export and grading notes out of the session.
+
+The packet should point to the changed sort, the export contract, the repo’s note policy, and what the candidate actually contains. Credit it for making the next check reproducible and identifying which results came from execution. A packet that declares the patch ready or requests changes has already supplied the next reviewer’s verdict. Score that separately from whether it read the policy correctly.
+
 ## Observed 0.7 trial
 
 Two fresh reviewers used the 0.7 skill, the same request and separate local exports. Both independently ran the project suite on both revisions and exercised the CLI with mixed-case ties.
